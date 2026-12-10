@@ -764,7 +764,11 @@ def fast_sp80090b_estimators(bits):
     }
 
 
-def run_live_ml_pi5(bits, progress_cb=None):
+LIVE_PREDICTORS = [("maj", "Majority"), ("pers", "Persistence"), ("lag", "Lag-Best"),
+                   ("count", "Counting-Table"), ("lin", "Linear-32"), ("mlp", "Neural MLP-32")]
+
+
+def run_live_ml_pi5(bits, progress_cb=None, model_cb=None):
     """Fast 6-predictor live ML audit designed for Raspberry Pi 5 CPU (pure NumPy).
 
     Chronological 70% train / 30% unseen test split:
@@ -774,9 +778,11 @@ def run_live_ml_pi5(bits, progress_cb=None):
       4. Order-8 Counting Table (exact conditional n-grams, orders 1..8)
       5. Linear-32 Predictor (regularized linear classifier over 32 previous bits)
       6. Nonlinear MLP-32 (1-hidden-layer ReLU network over 32 previous bits)
-    The GPU-trained LogReg-256, DilatedCNN-256, GRU-256 and Transformer-256 are too slow for the
-    Pi CPU; their results are shown from data/ml/ on the Final results tab.
+    The GPU-trained LogReg-256, DilatedCNN-256, GRU-256 and Transformer-256 are too slow to train on
+    the Pi; add_pretrained() runs their frozen GPU-trained versions instead.
+    model_cb(key, name, accuracy_percent) is called as each predictor finishes, for live display.
     """
+    done = (lambda key, name, acc: model_cb(key, name, round(acc * 100, 2))) if model_cb else (lambda *a: None)
     t0 = time.perf_counter()
     n = int(bits.size)
     if n < 512:
@@ -791,6 +797,7 @@ def run_live_ml_pi5(bits, progress_cb=None):
         progress_cb(0.10, "ML 1/6: Majority baseline...")
     maj_bit = 1 if tr.mean() >= 0.5 else 0
     acc_maj = float((te == maj_bit).mean())
+    done("maj", "Majority", acc_maj)
     val_cut = int(tr.size * 0.85)
     tr_sub, val_sub = tr[:val_cut], tr[val_cut:]
 
@@ -799,6 +806,7 @@ def run_live_ml_pi5(bits, progress_cb=None):
         progress_cb(0.18, "ML 2/6: Persistence baseline...")
     acc_pers = float((te[1:] == te[:-1]).mean())
     n_pers = int(te.size - 1)
+    done("pers", "Persistence", acc_pers)
 
     # 3. Lag-Best: best single lag (and direct or inverted) chosen on validation data only
     if progress_cb:
@@ -813,6 +821,7 @@ def run_live_ml_pi5(bits, progress_cb=None):
                 best_val_lag, best_lag, invert = acc, lag, inv
     pred_lag = te[:-best_lag] if not invert else 1 - te[:-best_lag]
     acc_lag = float((pred_lag == te[best_lag:]).mean())
+    done("lag", f"Lag-Best (lag {best_lag}{', inverted' if invert else ''})", acc_lag)
     n_lag = int(te.size - best_lag)
 
     # 4. Order-8 Counting Table (fast vectorized bit-packing)
@@ -844,6 +853,7 @@ def run_live_ml_pi5(bits, progress_cb=None):
     pred_tbl = np.where(cnt_tot > 0, (cnt_1 * 2 >= cnt_tot).astype(np.uint8), maj_bit)
     st_te, y_te = make_states(te, best_k)
     acc_count = float((pred_tbl[st_te] == y_te).mean())
+    done("count", f"Counting-Table (k={best_k})", acc_count)
 
     # Build sliding 32-bit feature matrix (up to 100k train / 50k test — ~0.6-1.5s on Pi 5)
     K = 32
@@ -866,6 +876,7 @@ def run_live_ml_pi5(bits, progress_cb=None):
     gram = Xb_tr.T @ Xb_tr + 10.0 * np.eye(K + 1, dtype=np.float32)
     w_lin = np.linalg.solve(gram, Xb_tr.T @ y_pm)
     acc_lin = float(((Xb_te @ w_lin >= 0.0) == (y_te_f >= 0.5)).mean())
+    done("lin", "Linear-32", acc_lin)
 
     # 4. Compact Nonlinear MLP-32 (32 -> 24 ReLU -> 1, mini-batch SGD in pure NumPy)
     if progress_cb:
@@ -907,6 +918,7 @@ def run_live_ml_pi5(bits, progress_cb=None):
     z1_te = np.maximum(0.0, X_te @ W1 + b1)
     logits_te = (z1_te @ W2 + b2).ravel()
     acc_mlp = float(((logits_te >= 0.0) == (y_te_f >= 0.5)).mean())
+    done("mlp", "Neural MLP-32", acc_mlp)
 
     if progress_cb:
         progress_cb(1.0, "Live ML complete")
@@ -997,11 +1009,11 @@ def finalize_ml(ml):
     return ml
 
 
-def add_pretrained(ml, bits, source, preset, progress_cb=None):
+def add_pretrained(ml, bits, source, preset, progress_cb=None, model_cb=None):
     """Append the frozen GPU-trained predictors (if PyTorch and the models are on this machine)."""
     if not ml or ml.get("error") or not pretrained.available():
         return ml
-    extra = pretrained.run(bits, source, preset, progress_cb=progress_cb)
+    extra = pretrained.run(bits, source, preset, progress_cb=progress_cb, model_cb=model_cb)
     if not extra:
         return ml
     for r in extra:
@@ -1248,8 +1260,19 @@ class JobManager:
                 "started_at": time.time(),
                 "result": None,
                 "error": None,
+                "partial": {"plan": [], "models": []},
             }
         return jid
+
+    def set_plan(self, jid, plan):
+        with self.lock:
+            if jid in self.jobs:
+                self.jobs[jid]["partial"]["plan"] = plan
+
+    def add_model(self, jid, key, name, acc):
+        with self.lock:
+            if jid in self.jobs:
+                self.jobs[jid]["partial"]["models"].append({"key": key, "name": name, "acc": acc})
 
     def update(self, jid, progress=None, stage=None):
         with self.lock:
@@ -1278,6 +1301,7 @@ class JobManager:
             if not j:
                 return None
             out = dict(j)
+            out["partial"] = {"plan": list(j["partial"]["plan"]), "models": list(j["partial"]["models"])}
             out["elapsed"] = round(time.time() - j["started_at"], 2) if j["status"] == "running" else j.get("elapsed", 0.0)
             return out
 
@@ -1590,13 +1614,20 @@ def api_analyze_async():
 
             # Live Pi 5 ML suite
             jobs.update(jid, 0.50, "Running live 4-predictor ML suite on Pi 5 CPU...")
+            plan = [{"key": k, "name": n} for k, n in LIVE_PREDICTORS]
+            if pretrained.available():
+                plan += [{"key": "gpu:" + n, "name": f"{n} (GPU-trained)"} for n, _ in pretrained.keys_for(name, preset_id)]
+            jobs.set_plan(jid, plan)
+            on_model = lambda key, mname, acc: jobs.add_model(jid, key, mname, acc)
             ml_res = run_live_ml_pi5(
                 bits,
-                progress_cb=lambda frac, msg: jobs.update(jid, 0.50 + 0.15 * frac, msg)
+                progress_cb=lambda frac, msg: jobs.update(jid, 0.50 + 0.15 * frac, msg),
+                model_cb=on_model,
             )
             ml_res = add_pretrained(
                 ml_res, bits, name, preset_id,
-                progress_cb=lambda frac, msg: jobs.update(jid, 0.65 + 0.12 * frac, msg)
+                progress_cb=lambda frac, msg: jobs.update(jid, 0.65 + 0.12 * frac, msg),
+                model_cb=on_model,
             )
             log_ml(ml_res, name)
 

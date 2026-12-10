@@ -304,6 +304,15 @@
   .bar-fill.bad { background: var(--bad); }
   .bar-fill.neutral { background: #8792a8; }
   .bar-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(230, 232, 238, 0.55); z-index: 2; }
+  .spin {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none;
+    border: 2px solid var(--line2); border-top-color: var(--accent); animation: spin .8s linear infinite;
+  }
+  .verdict .spin { margin-top: 3px; }
+  .bar-row.pending > span { color: var(--muted); }
+  .bar-row > b { transition: opacity .25s; }
+  .bar-row.pending > b { opacity: .9; }
+  .bar-fill.live { background: var(--accent); }
   .bar-band { position: absolute; top: 0; bottom: 0; background: rgba(230, 232, 238, 0.10); z-index: 2; }
   .verdict {
     margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13px;
@@ -1405,6 +1414,80 @@ function jumpToLab(src) {
 }
 
 let labHistory = [];
+
+// While an analysis runs: list every predictor at once with a spinner, then fill each bar
+// the moment the server reports that predictor's result.
+function resetLiveLab() {
+  $("labResultsGrid").style.display = "grid";
+  const bars = $("labMlBars");
+  bars.innerHTML = "";
+  delete bars.dataset.planned;
+  REVEAL_Q = [];
+  REVEAL_SEEN = new Set();
+  if (REVEAL_TIMER) { clearInterval(REVEAL_TIMER); REVEAL_TIMER = null; }
+  delete $("labNistVerdict").dataset.running;
+  $("labMlBadge").className = "badge busy";
+  $("labMlBadge").textContent = "Running";
+  $("labNistBadge").className = "badge";
+  $("labNistBadge").textContent = "Waiting";
+  $("labMlVerdict").innerHTML = `<div class="verdict"><span class="spin"></span><div><b>Running the predictors</b>Each result appears as soon as that predictor finishes.</div></div>`;
+  $("labNistVerdict").innerHTML = `<div class="verdict"><span class="spin"></span><div><b>Waiting for the capture</b>The NIST estimators run after the predictors.</div></div>`;
+  $("labMlSummary").textContent = "";
+  $("labNistSummary").textContent = "";
+  $("labNistBars").innerHTML = "";
+  $("labMlNote").textContent = "";
+}
+
+// Results are revealed one at a time, even when several arrive together, so each one can be seen.
+let REVEAL_Q = [], REVEAL_TIMER = null, REVEAL_SEEN = new Set();
+function revealNext() {
+  const m = REVEAL_Q.shift();
+  if (!m) {
+    clearInterval(REVEAL_TIMER);
+    REVEAL_TIMER = null;
+    return;
+  }
+  const row = [...$("labMlBars").querySelectorAll(".bar-row.pending")].find(r => r.dataset.key === m.key);
+  if (!row) return;
+  row.classList.remove("pending");
+  row.querySelector("span").textContent = m.name;
+  row.querySelector(".bar-fill").style.width = Math.max(0, Math.min(100, m.acc)) + "%";
+  row.querySelector("b").textContent = m.acc.toFixed(1) + "%";
+}
+async function drainReveal() {
+  while (REVEAL_Q.length || REVEAL_TIMER) await sleep(100);
+}
+
+function updateLiveLab(j) {
+  const part = j.partial || {};
+  const plan = part.plan || [];
+  const bars = $("labMlBars");
+  if (plan.length && !bars.dataset.planned) {
+    bars.dataset.planned = "1";
+    bars.innerHTML = plan.map(p => `<div class="bar-row pending" data-key="${escapeHtml(p.key)}">
+      <span>${escapeHtml(p.name)}</span>
+      <div class="bar-track"><div class="bar-mid"></div><div class="bar-fill live" style="width:0%;"></div></div>
+      <b class="num mono"><span class="spin"></span></b>
+    </div>`).join("");
+  }
+  for (const m of part.models || []) {
+    if (!REVEAL_SEEN.has(m.key)) {
+      REVEAL_SEEN.add(m.key);
+      REVEAL_Q.push(m);
+    }
+  }
+  if (REVEAL_Q.length && !REVEAL_TIMER) {
+    revealNext();
+    REVEAL_TIMER = setInterval(revealNext, 350);
+  }
+  const nistV = $("labNistVerdict");
+  if (/NIST|estimators/i.test(j.stage || "") && !nistV.dataset.running) {
+    nistV.dataset.running = "1";
+    nistV.innerHTML = `<div class="verdict"><span class="spin"></span><div><b>Running the NIST estimators</b>Ten estimators; the lowest one sets the min-entropy.</div></div>`;
+    $("labNistBadge").className = "badge busy";
+    $("labNistBadge").textContent = "Running";
+  }
+}
 $("btnClearHistory").onclick = () => {
   labHistory = [];
   renderLabHistory();
@@ -1421,6 +1504,7 @@ $("btnRunLab").onclick = async () => {
   $("labWaitBar").style.width = "5%";
   $("labWaitPct").textContent = "5%";
   $("labWaitTime").textContent = "0.0s";
+  resetLiveLab();
 
   try {
     const start = await post("/api/analyze_async", {
@@ -1435,6 +1519,7 @@ $("btnRunLab").onclick = async () => {
       await sleep(220);
       const poll = await fetch("/api/job/" + start.job_id).then(r => r.json());
       const j = poll.job;
+      updateLiveLab(j);
       const pct = Math.round((j.progress || 0) * 100);
       $("labWaitStage").textContent = j.stage || "Working…";
       $("labWaitBar").style.width = pct + "%";
@@ -1443,6 +1528,8 @@ $("btnRunLab").onclick = async () => {
 
       if (j.status === "done") {
         $("labWait").classList.remove("show");
+        await drainReveal();
+        await sleep(400);
         renderLabResult(j.result, j.elapsed);
         if (j.result.pool_state) {
           await renderSourceCard(j.result.source, j.result.summary);

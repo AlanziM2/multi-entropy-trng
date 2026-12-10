@@ -93,7 +93,7 @@ def _predict(net, bits):
         return preds[ok], bits[idx[ok]]
 
 
-def run(bits, source, preset, max_bits=65536, progress_cb=None):
+def run(bits, source, preset, max_bits=65536, progress_cb=None, model_cb=None):
     """Score the frozen models for this capture mode on the live bits. Returns a list of results."""
     if not available():
         return []
@@ -113,4 +113,6 @@ def run(bits, source, preset, max_bits=65536, progress_cb=None):
             "trained_on": entry["trained_on"],
             "seconds": round(time.perf_counter() - t0, 2),
         })
+        if model_cb:
+            model_cb("gpu:" + name, out[-1]["name"], out[-1]["acc"])
     return out
