@@ -1,0 +1,7 @@
+pi@raspberrypi:~/trng_final $ head -c 4096 /dev/zero > data/keygen_dead_visual.bin
+pi@raspberrypi:~/trng_final $ python3 keygen.py data/keygen_dead_visual.bin data/keygen_acoustic_run1.bin data/keygen_jitter_run1.bin
+=== Health tests and entropy accounting ===
+visual   : 4,096 samples, entropy credited 0 bits (needs 619) | RCT longest run 4096 (cut-off 26) | APT worst 1024/1024 (cut-off 653) | FAIL
+acoustic : 4,096 samples, entropy credited 3,321 bits (needs 632) | RCT longest run 11 (cut-off 26) | APT worst 527/1024 (cut-off 660) | PASS
+jitter   : 4,096 samples, entropy credited 3,545 bits (needs 592) | RCT longest run 12 (cut-off 25) | APT worst 521/1024 (cut-off 638) | PASS
+A source failed its health tests - NO KEY GENERATED.

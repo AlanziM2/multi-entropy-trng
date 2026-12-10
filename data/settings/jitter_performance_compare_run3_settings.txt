@@ -1,0 +1,16 @@
+test: jitter_performance_compare_run3
+method: compare
+work: 1000
+tick: 18.52 ns (54.0 MHz)
+gc off: False
+seconds: 30.3
+most common durations (first batch): 1211 ticks 23.5%, 1212 ticks 20.8%, 1210 ticks 19.0%, 1213 ticks 13.1%, 1209 ticks 10.2%
+distinct tick values (first batch): 184
+equal neighbours skipped: 19.80%
+batch 1: median 1211 ticks, odd 50.1%
+batch 2: median 1159 ticks, odd 49.9%
+batch 3: median 1159 ticks, odd 50.0%
+batch 4: median 1159 ticks, odd 49.9%
+batch 5: median 1159 ticks, odd 49.9%
+batch 6: median 1159 ticks, odd 49.7%
+batch 7: median 1159 ticks, odd 49.6%

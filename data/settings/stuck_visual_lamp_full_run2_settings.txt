@@ -1,0 +1,17 @@
+test: visual_lamp_full_run2
+command: visual_capture.py visual_lamp_full_run2 --countdown 0 --exposure 10000 --gain 1.0
+time: 2026-11-30 21:29:14
+script sha256: f273ebe76bd0becd
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 10000, 'AnalogueGain': 1.0, 'ColourGains': (0.7017185688018799, 1.3230249881744385), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 3.1699931621551514}
+applied by sensor: ExposureTime=9982 AnalogueGain=1.123
+method: lsb
+roi: 0,0,640,480
+LOW=0 HIGH=255 STEP=2
+frames: 14
+capture seconds: 0.46
+usable pixels: 93.98%
+mean |diff| (usable pixels): 1.450
+share |diff| > 2 (usable pixels): 15.63%
+equal pixels skipped (compare only): 0.00%
+samples saved: 1000000
+.bin sha256: a73899c6acb3b48b286d0c30b262f3e82eb8ddd17ab8d6f645a2cc380a8a82d6

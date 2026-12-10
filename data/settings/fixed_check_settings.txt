@@ -1,0 +1,17 @@
+test: fixed_check
+command: visual_capture.py fixed_check --countdown 0 --samples 100000 --roi 304,10,136,460 --exposure 10000 --gain 1.0
+time: 2026-11-30 21:25:21
+script sha256: f273ebe76bd0becd
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 10000, 'AnalogueGain': 1.0, 'ColourGains': (0.6930446028709412, 1.3666858673095703), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 4.279217720031738}
+applied by sensor: ExposureTime=9982 AnalogueGain=1.123
+method: lsb
+roi: 304,10,136,460
+LOW=0 HIGH=255 STEP=2
+frames: 9
+capture seconds: 0.30
+usable pixels: 73.95%
+mean |diff| (usable pixels): 2.664
+share |diff| > 2 (usable pixels): 26.09%
+equal pixels skipped (compare only): 0.00%
+samples saved: 100000
+.bin sha256: ba347a921087975f88ca3116b4865b85c8e22778a3f3a2b7d3d424732a81def1

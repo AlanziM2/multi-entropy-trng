@@ -1,0 +1,18 @@
+test: color240_test
+command: visual_capture.py color240_test --countdown 0 --roi 200,0,287,440 --exposure 10000 --gain 1.0 --color --high 240
+time: 2026-11-30 21:54:25
+script sha256: e07a916ac76aeb24
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 10000, 'AnalogueGain': 1.0, 'ColourGains': (0.707955539226532, 1.367851972579956), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 3.5679616928100586}
+applied by sensor: ExposureTime=9982 AnalogueGain=1.123
+method: lsb
+color channels: True
+roi: 200,0,287,440
+LOW=0 HIGH=240 STEP=2
+frames: 16
+capture seconds: 0.53
+usable pixels: 68.67%
+mean |diff| (usable pixels): 1.812
+share |diff| > 2 (usable pixels): 24.96%
+equal pixels skipped (compare only): 0.00%
+samples saved: 1000000
+.bin sha256: b9ff334fb48b0cba65e3e50c682445b5e6c82bec9ab2da55a6aa130e8f9a0a41

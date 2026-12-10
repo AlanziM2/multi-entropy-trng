@@ -1,0 +1,16 @@
+test: warm_check
+command: visual_capture.py warm_check --countdown 0 --samples 100000 --roi 304,10,136,460
+time: 2026-11-30 21:15:59
+script sha256: a8af1265b71aaefb
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 3941, 'AnalogueGain': 1.1228070259094238, 'ColourGains': (0.6978380680084229, 1.3302843570709229), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 2.2144503593444824}
+method: lsb
+roi: 304,10,136,460
+LOW=0 HIGH=255 STEP=2
+frames: 8
+capture seconds: 0.27
+usable pixels: 87.66%
+mean |diff| (usable pixels): 5.324
+share |diff| > 2 (usable pixels): 72.05%
+equal pixels skipped (compare only): 0.00%
+samples saved: 100000
+.bin sha256: 16fae6235069cecd9cc2190f2bd9e098c0927ff8a535b01d68f9a3b06f3a039c

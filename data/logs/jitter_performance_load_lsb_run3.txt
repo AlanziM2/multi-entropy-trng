@@ -1,0 +1,23 @@
+pi@raspberrypi:~/trng_final $ python3 jitter_capture.py jitter_performance_load_lsb_run3   # 4 busy processes running
+Measuring CPU timing jitter, work = 1000, method = lsb
+  batch 1: median 1199 ticks, odd 49.9%
+  batch 2: median 1160 ticks, odd 49.9%
+  batch 3: median 1160 ticks, odd 50.1%
+  batch 4: median 1160 ticks, odd 50.2%
+  batch 5: median 1161 ticks, odd 50.2%
+test: jitter_performance_load_lsb_run3
+method: lsb
+work: 1000
+tick: 18.52 ns (54.0 MHz)
+gc off: False
+seconds: 26.3
+most common durations (first batch): 1199 ticks 25.3%, 1198 ticks 21.5%, 1200 ticks 19.5%, 1197 ticks 11.2%, 1201 ticks 10.5%
+distinct tick values (first batch): 344
+equal neighbours skipped: 0.00%
+batch 1: median 1199 ticks, odd 49.9%
+batch 2: median 1160 ticks, odd 49.9%
+batch 3: median 1160 ticks, odd 50.1%
+batch 4: median 1160 ticks, odd 50.2%
+batch 5: median 1161 ticks, odd 50.2%
+Saved 1,000,000 samples to data/jitter_performance_load_lsb_run3.bin
+Fraction of 1s: 0.5006  (ideal 0.5000)

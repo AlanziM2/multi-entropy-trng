@@ -1,0 +1,65 @@
+[
+  {
+    "name": "bias_55",
+    "path": "ml_eval/data/raw\\bias_55.bin",
+    "n_samples": 1000000,
+    "expected_bayes_acc": 0.55,
+    "description": "Independent Bernoulli bits with P(1)=0.55 (static bias check)",
+    "seed": 20261131,
+    "sha256": "5e08f14db79622eb6831b38fc8151203f756328bebbea8bd4ddcb6c5a6f5fcbd"
+  },
+  {
+    "name": "markov_55",
+    "path": "ml_eval/data/raw\\markov_55.bin",
+    "n_samples": 1000000,
+    "expected_bayes_acc": 0.55,
+    "description": "First-order Markov stream repeating previous bit with P=0.55",
+    "seed": 20261132,
+    "sha256": "a33efc6f00e86b857c90029dd3d8e64dbc3ac5bc37d4bba9452072768681b959"
+  },
+  {
+    "name": "lag_13",
+    "path": "ml_eval/data/raw\\lag_13.bin",
+    "n_samples": 1000000,
+    "expected_bayes_acc": 0.6,
+    "description": "Single-lag noisy recurrence: b[t] = b[t-13] XOR Bernoulli(0.40)",
+    "seed": 20261133,
+    "sha256": "3d09a1fcd3a21d187eab031b1518e8cef4b058fb7f39646bfdba13f88c49575c"
+  },
+  {
+    "name": "lfsr_16",
+    "path": "ml_eval/data/raw\\lfsr_16.bin",
+    "n_samples": 1000000,
+    "expected_bayes_acc": 1.0,
+    "description": "Periodic maximal-length 16-bit LFSR (period 65,535; tests periodic lookup/memorization)",
+    "seed": 44257,
+    "sha256": "8582b8e0c194eb94aaef4b8500b61fb5a018f0ba8b7ed3b7fdb22f472724895c"
+  },
+  {
+    "name": "lfsr_31",
+    "path": "ml_eval/data/raw\\lfsr_31.bin",
+    "n_samples": 1000000,
+    "expected_bayes_acc": 1.0,
+    "description": "Non-repeating 31-bit LFSR x^31+x^28+1 (period 2.14B > 1M; tests true rule learning)",
+    "seed": 1513922081,
+    "sha256": "6503be83370cdcfa3257c4e53ede040700ff486425cf7540b4a1d01ebf5ad283"
+  },
+  {
+    "name": "xor_13_89",
+    "path": "ml_eval/data/raw\\xor_13_89.bin",
+    "n_samples": 1000000,
+    "expected_bayes_acc": 0.85,
+    "description": "Long-range 2-tap sparse XOR: b[t] = b[t-13] XOR b[t-89] XOR Bernoulli(0.15)",
+    "seed": 20261135,
+    "sha256": "b9d447486c6bbfa2604871a4318d94bcd9af5d0d13970e0674f2177a2853d189"
+  },
+  {
+    "name": "urandom_ref",
+    "path": "ml_eval/data/raw\\urandom_ref.bin",
+    "n_samples": 1000000,
+    "expected_bayes_acc": 0.5,
+    "description": "Saved OS cryptographic random LSB stream (negative reference)",
+    "seed": null,
+    "sha256": "234f38003bea05145f9a3ef50fe1904b19688b151c864cacefa4bfbbfa81ceea"
+  }
+]

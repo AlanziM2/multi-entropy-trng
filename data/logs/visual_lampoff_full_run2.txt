@@ -1,0 +1,8 @@
+pi@raspberrypi:~/trng_final $ python3 visual_capture.py visual_lampoff_full_run2 --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240
+>>> HOLD STILL <<<
+DONE - you can move now
+Saved 1,000,000 samples to data/visual_lampoff_full_run2.bin
+Frames used: 252  in 8.4 s  (method=lsb, roi=0,0,640,480)
+Usable (not black/saturated) pixels: 1.73%
+Share of usable pixels changing by more than 2: 0.01%
+Fraction of 1s: 0.1146  (ideal 0.5000)

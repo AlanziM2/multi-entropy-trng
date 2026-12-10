@@ -1,0 +1,36 @@
+start 21:53:52
+Opening file: 'data/gray_test.bin' (SHA-256 hash 71ed3b7c4ff47bc00b0e23eec381776a052d95e7af81feba752f04c1c9c6a1b6)
+Loaded 1000000 samples of 2 distinct 1-bit-wide symbols
+
+Running non-IID tests...
+
+Running Most Common Value Estimate...
+Literal MCV Estimate: mode = 500141, p-hat = 0.50014099999999995, p_u = 0.50142891524452216
+	Most Common Value Estimate = 0.995883 / 1 bit(s)
+
+Running Entropic Statistic Estimates (bit strings only)...
+Literal Collision Estimate: X-bar = 2.500641415164405, sigma-hat = 0.50000021374805426, p = 0.52641230589636023
+	Collision Test Estimate = 0.925735 / 1 bit(s)
+Literal Markov Estimate: P_0 = 0.50014099999999995, P_1 = 0.49985900000000005, P_0,0 = 0.49968708824111602, P_0,1 = 0.50031291175888404, P_1,0 = 0.50059416874392326, P_1,1 = 0.49940583125607674, p_max = 3.2973610511473911e-39
+	Markov Test Estimate = 0.998702 / 1 bit(s)
+Literal Compression Estimate: X-bar = 5.2179011010328171, sigma-hat = 1.0139519928863359, p = 0.028865761838634985
+	Compression Test Estimate = 0.852416 / 1 bit(s)
+
+Running Tuple Estimates...
+Literal t-Tuple Estimate: t = 16, p-hat_max = 0.5275569070895033270233, p_u = 0.5288428648552972064206
+Literal LRS Estimate: u = 17, v = 40, p-hat = 0.51020649795350425, p_u = 0.51149414489030685
+	T-Tuple Test Estimate = 0.919089 / 1 bit(s)
+	LRS Test Estimate = 0.967210 / 1 bit(s)
+
+Running Predictor Estimates...
+Literal MultiMCW Prediction Estimate: N = 999937, Pglobal' = 0.50131245740907249 (C = 499993) Plocal can't affect result (r = 21)
+	Multi Most Common in Window (MultiMCW) Prediction Test Estimate = 0.996218 / 1 bit(s)
+Literal Lag Prediction Estimate: N = 999999, Pglobal' = 0.5010054154516228 (C = 499717) Plocal can't affect result (r = 21)
+	Lag Prediction Test Estimate = 0.997102 / 1 bit(s)
+Literal MultiMMC Prediction Estimate: N = 999998, Pglobal' = 0.50177091694873666 (C = 500482) Plocal can't affect result (r = 22)
+	Multi Markov Model with Counting (MultiMMC) Prediction Test Estimate = 0.994899 / 1 bit(s)
+Literal LZ78Y Prediction Estimate: N = 999983, Pglobal' = 0.50096442047399137 (C = 499668) Plocal can't affect result (r = 19)
+	LZ78Y Prediction Test Estimate = 0.997220 / 1 bit(s)
+
+H_original: 0.852416
+exit status: 0   runtime seconds: 4

@@ -1,0 +1,9 @@
+test: keygen_acoustic_run1
+method: lsb
+rate: 48000 Hz
+recording seconds: 1.0
+amplitude range (first 2 s): -858 to 935
+distinct values (first 2 s): 1495
+clipped samples: 0.000%
+equal neighbours skipped: 0.00%
+overflows: 0

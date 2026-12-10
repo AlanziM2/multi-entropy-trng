@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Camera rig v2</title>
+<style>
+  :root { --ink:#1d232b; --muted:#5d6773; --line:#d5d9df; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; width:1800px; height:1150px; overflow:hidden; background:#eef0f3;
+               font:15px/1.35 "Segoe UI", system-ui, sans-serif; color:var(--ink); }
+  canvas { position:absolute; left:0; top:0; }
+  #panel { position:absolute; left:1180px; top:0; width:620px; height:1150px; padding:26px 30px 0 22px;
+           border-left:1px solid var(--line); }
+  h1 { font-size:23px; margin:0 0 2px; }
+  .sub { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  #insetFrame { width:568px; height:400px; border:1px solid var(--line); border-radius:8px; position:relative; }
+  #insetFrame span { position:absolute; left:10px; top:8px; font-size:12.5px; color:var(--muted); }
+  h2 { font-size:12.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin:18px 0 6px; }
+  table { border-collapse:collapse; width:100%; font-size:14.5px; }
+  td { padding:5px 6px 5px 0; border-bottom:1px solid var(--line); vertical-align:middle; }
+  td.n { text-align:right; padding-right:2px; color:var(--muted); }
+  .sw { display:inline-block; width:15px; height:15px; border-radius:4px; border:1px solid rgba(0,0,0,.25);
+        vertical-align:-2px; margin-right:7px; }
+  .badge { display:inline-flex; align-items:center; justify-content:center; width:23px; height:23px; border-radius:50%;
+           background:#fff; border:1.6px solid var(--ink); font-weight:700; font-size:13px; }
+  .pin { position:absolute; transform:translate(-50%,-50%); box-shadow:0 1px 4px rgba(0,0,0,.3); }
+  .tag { position:absolute; transform:translate(-50%,-50%); background:rgba(255,255,255,.88); border:1px solid var(--line);
+         border-radius:11px; padding:1px 9px; font-size:12.5px; color:var(--muted); white-space:nowrap; }
+  .note { font-size:13px; color:var(--muted); margin:10px 0 0; }
+  #hint { position:absolute; left:18px; bottom:12px; font-size:12.5px; color:var(--muted); }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="pins"></div>
+<div id="hint">Rendered from the exported part files. The lamp is a simple stand-in shape. Drag to rotate, scroll to zoom.</div>
+
+<div id="panel">
+  <h1>Camera rig v2</h1>
+  <p class="sub">Pi 5 case and Camera Module 3 on one sliding carriage, with a locator for the lamp</p>
+  <div id="insetFrame"><span>Back view</span></div>
+
+  <h2>Printed pieces and colours</h2>
+  <table>
+    <tr><td><span class="badge">A</span></td><td>Base</td><td><span class="sw" style="background:#26282b"></span>Black</td><td class="n">1</td></tr>
+    <tr><td><span class="badge">B</span></td><td>Deck plate (covers the weights)</td><td><span class="sw" style="background:#8a9099"></span>Grey</td><td class="n">1</td></tr>
+    <tr><td><span class="badge">C</span></td><td>Column: two halves and a joining key</td><td><span class="sw" style="background:#f2f1ec"></span>White</td><td class="n">3</td></tr>
+    <tr><td><span class="badge">D</span></td><td>Column cap</td><td><span class="sw" style="background:#f26a1b"></span>Orange</td><td class="n">1</td></tr>
+    <tr><td><span class="badge">E</span></td><td>Carriage (slides on the column)</td><td><span class="sw" style="background:#26282b"></span>Black</td><td class="n">1</td></tr>
+    <tr><td><span class="badge">F</span></td><td>Raspberry Pi 5 case body</td><td><span class="sw" style="background:#8a9099"></span>Grey</td><td class="n">1</td></tr>
+    <tr><td><span class="badge">G</span></td><td>Case lid with vents and camera ears</td><td><span class="sw" style="background:#f2f1ec"></span>White</td><td class="n">1</td></tr>
+    <tr><td><span class="badge">H</span></td><td>Camera cradle with lens hood (tilts)</td><td><span class="sw" style="background:#f26a1b"></span>Orange</td><td class="n">1</td></tr>
+    <tr><td><span class="badge">I</span></td><td>Thumb knobs: height and tilt</td><td><span class="sw" style="background:#f26a1b"></span>Orange</td><td class="n">2</td></tr>
+    <tr><td><span class="badge">J</span></td><td>Spacer bars (set the camera-to-lamp distance)</td><td><span class="sw" style="background:#f2f1ec"></span>White</td><td class="n">2</td></tr>
+    <tr><td><span class="badge">K</span></td><td>Lamp ring (lamp base sits inside)</td><td><span class="sw" style="background:#26282b"></span>Black</td><td class="n">1</td></tr>
+  </table>
+  <p class="note"><b>15 pieces in 4 colours:</b> black 3, white 6, grey 2, orange 4. Largest piece: the base, 150 × 170 mm.</p>
+  <p class="note"><b>Lamp shown:</b> iTotal XL2940, 36 cm tall. The ring is sized for an 11 cm base (retailer figure).</p>
+  <p class="note"><b>Not printed:</b> lava lamp, Raspberry Pi 5, camera, USB microphone, screws and nuts, weights for the base.</p>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Triangle data of the four colour groups, exported from source/assembly.scad
+// (rig frame: x right, y towards the lamp, z up; millimetres).
+const PARTS = /*PARTS*/;
+const RING_Y = 367;
+
+const W = 1800, H = 1150, HW = 1180;
+const INSET = { x: 1203, y: 99, w: 566, h: 398 };          // matches #insetFrame
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio || 1);
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+
+const plastic = (c, rough = 0.62) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0, envMapIntensity: 0.55 });
+const COLOURS = { black: plastic(0x26282b, 0.5), white: plastic(0xf2f1ec), grey: plastic(0x8a9099), orange: plastic(0xf26a1b, 0.55) };
+
+// rig coordinates (x, y towards lamp, z up) -> scene coordinates (y up)
+const P = (x, y, z) => new THREE.Vector3(x, z, -y);
+
+for (const [name, b64] of Object.entries(PARTS)) {
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bytes.buffer), 3));
+  g.rotateX(-Math.PI / 2);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, COLOURS[name]);
+  m.castShadow = true; m.receiveShadow = true; scene.add(m);
+}
+
+// ---------- the lava lamp (not printed): iTotal XL2940, 36 cm tall, base about 11 cm ----------
+function cyl(r, len, r2 = r) { return new THREE.CylinderGeometry(r2, r, len, 64); }
+function add(geo, mat, x, y, z, parent) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; }
+const LAMP_PURPLE = new THREE.MeshStandardMaterial({ color: 0x6f42b5, roughness: 0.36, metalness: 0.45, envMapIntensity: 0.9 });
+const lamp = new THREE.Group(); lamp.position.copy(P(0, RING_Y, 8)); scene.add(lamp);
+add(cyl(55, 105, 30), LAMP_PURPLE, 0, 52.5, 0, lamp);
+add(cyl(24.5, 38, 18), LAMP_PURPLE, 0, 336, 0, lamp).castShadow = false;
+for (const [x, y, z, r, sy] of [[4, 142, 2, 19, 1.25], [-8, 192, 4, 13, 1.4], [7, 234, -3, 10, 1.2], [-2, 272, 0, 7, 1.5], [0, 116, 0, 27, 0.45]]) {
+  const b = add(new THREE.SphereGeometry(r, 32, 24), new THREE.MeshStandardMaterial({ color: 0xff6fb5, emissive: 0xff2f8f, emissiveIntensity: 0.75, roughness: 0.35 }), x, y, z, lamp);
+  b.scale.y = sy; b.castShadow = false;
+}
+const profile = [[30, 103], [40, 110], [41, 135], [37, 200], [30, 272], [25, 312], [24, 318]].map(p => new THREE.Vector2(...p));
+const glass = add(new THREE.LatheGeometry(profile, 64), new THREE.MeshStandardMaterial({ color: 0x8a4dff, transparent: true, opacity: 0.34, roughness: 0.05, metalness: 0.1, envMapIntensity: 1.4, side: THREE.DoubleSide, depthWrite: false }), 0, 0, 0, lamp);
+glass.castShadow = false; glass.renderOrder = 2;
+
+// ---------- table, lights ----------
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: 0.2 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const sun = new THREE.DirectionalLight(0xffffff, 2.6);
+sun.position.set(420, 760, -420); sun.target.position.set(0, 120, -170); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6; sun.shadow.radius = 5;
+Object.assign(sun.shadow.camera, { left: -560, right: 560, top: 560, bottom: -560, near: 100, far: 1900 });
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.8); fill.position.set(300, 300, -700); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xaab0b8, 0.6));
+
+// ---------- two views ----------
+const hero = new THREE.PerspectiveCamera(22, HW / H, 10, 8000);
+hero.position.set(1010, 595, -1000);
+const controls = new OrbitControls(hero, renderer.domElement);
+controls.target.copy(P(-10, 175, 162)); controls.update();
+const back = new THREE.PerspectiveCamera(27, INSET.w / INSET.h, 10, 6000);
+back.position.set(-640, 470, 720); back.lookAt(P(0, 60, 150));
+
+// ---------- letter pins (rig coordinates) ----------
+const PINS = [
+  ['A', hero, 62, 100, 14], ['B', hero, 20, 64, 14.5], ['C', hero, 15, 0, 105], ['D', hero, 0, 0, 319],
+  ['E', hero, 16, -12, 235], ['F', hero, 34, 36, 176], ['G', hero, 12, 55, 248],
+  ['H', hero, 8, 78, 240], ['I', hero, 38, 71, 222], ['I', hero, 35, 0, 210],
+  ['J', hero, 0, 150, 5.5], ['J', hero, 0, 290, 5.5], ['K', hero, 60, RING_Y + 38, 14],
+  ['E', back, -25, -8, 210], ['F', back, -34, 30, 228], ['C', back, 0, -9, 100], ['A', back, -55, -15, 14], ['G', back, -34, 54, 180],
+];
+const TAGS = [['iTotal XL2940 lamp, 36 cm (not printed)', hero, 0, RING_Y, 394]];
+const layer = document.getElementById('pins');
+const mk = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; layer.appendChild(d); return d; };
+const pinEls = PINS.map(p => mk('badge pin', p[0])), tagEls = TAGS.map(t => mk('tag', t[0]));
+function place(el, cam, x, y, z) {
+  const v = P(x, y, z).project(cam);
+  const r = cam === hero ? { x: 0, y: 0, w: HW, h: H } : INSET;
+  el.style.left = (r.x + (v.x * 0.5 + 0.5) * r.w) + 'px';
+  el.style.top = (r.y + (1 - (v.y * 0.5 + 0.5)) * r.h) + 'px';
+}
+
+function render() {
+  renderer.setScissorTest(false);
+  renderer.setClearColor(0xf8f9fa); renderer.clear();              // side panel background
+  renderer.setScissorTest(true);
+  renderer.setViewport(0, 0, HW, H); renderer.setScissor(0, 0, HW, H);
+  renderer.setClearColor(0xeef0f3); renderer.render(scene, hero);
+  const gy = H - INSET.y - INSET.h;
+  renderer.setViewport(INSET.x, gy, INSET.w, INSET.h); renderer.setScissor(INSET.x, gy, INSET.w, INSET.h);
+  renderer.setClearColor(0xe7eaee); renderer.render(scene, back);
+  PINS.forEach((p, i) => place(pinEls[i], p[1], p[2], p[3], p[4]));
+  TAGS.forEach((t, i) => place(tagEls[i], t[1], t[2], t[3], t[4]));
+}
+controls.addEventListener('change', render);
+render();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

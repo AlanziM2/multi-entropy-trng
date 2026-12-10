@@ -1,0 +1,18 @@
+test: visual_lamp_roi_compare_run2
+command: visual_capture.py visual_lamp_roi_compare_run2 --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440 --method compare
+time: 2026-11-30 22:08:26
+script sha256: 4b7113332c464d95
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 10000, 'AnalogueGain': 1.0, 'ColourGains': (1.0, 1.0), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 5.2240705490112305}
+applied by sensor: ExposureTime=9982 AnalogueGain=1.123 ColourGains=(1.0, 1.0)
+method: compare
+color channels: True
+roi: 200,0,287,440
+LOW=0 HIGH=240 STEP=2
+frames: 21
+capture seconds: 0.70
+usable pixels: 67.18%
+mean |diff| (usable pixels): 1.602
+share |diff| > 2 (usable pixels): 18.98%
+equal pixels skipped (compare only): 22.66%
+samples saved: 1000000
+.bin sha256: f4050c81fd47e760d1d1007f4165d9c721d704f9af4dcd4979e6f21e93529d5d

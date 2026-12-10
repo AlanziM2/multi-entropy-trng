@@ -1,0 +1,14 @@
+pi@raspberrypi:~/trng_final $ python3 acoustic_capture.py acoustic_noisy_lsb_run2   # music playing
+Recording from 'USB PnP' at 48000 Hz, method = lsb
+  48,000 / 1,000,000 samples  96,000 / 1,000,000 samples  144,000 / 1,000,000 samples  192,000 / 1,000,000 samples  240,000 / 1,000,000 samples  288,000 / 1,000,000 samples  336,000 / 1,000,000 samples  384,000 / 1,000,000 samples  432,000 / 1,000,000 samples  480,000 / 1,000,000 samples  528,000 / 1,000,000 samples  576,000 / 1,000,000 samples  624,000 / 1,000,000 samples  672,000 / 1,000,000 samples  720,000 / 1,000,000 samples  768,000 / 1,000,000 samples  816,000 / 1,000,000 samples  864,000 / 1,000,000 samples  912,000 / 1,000,000 samples  960,000 / 1,000,000 samples  1,000,000 / 1,000,000 samples
+test: acoustic_noisy_lsb_run2
+method: lsb
+rate: 48000 Hz
+recording seconds: 21.1
+amplitude range (first 2 s): -5633 to 6928
+distinct values (first 2 s): 7988
+clipped samples: 0.000%
+equal neighbours skipped: 0.00%
+overflows: 0
+Saved 1,000,000 samples to data/acoustic_noisy_lsb_run2.bin
+Fraction of 1s: 0.4994  (ideal 0.5000)

@@ -1,0 +1,10 @@
+test: keygen_jitter_run2
+method: lsb
+work: 1000
+tick: 18.52 ns (54.0 MHz)
+gc off: False
+seconds: 4.5
+most common durations (first batch): 1200 ticks 25.4%, 1199 ticks 22.6%, 1201 ticks 18.4%, 1198 ticks 12.7%, 1202 ticks 9.7%
+distinct tick values (first batch): 182
+equal neighbours skipped: 0.00%
+batch 1: median 1200 ticks, odd 49.7%

@@ -1,0 +1,18 @@
+test: visual_lamp_roi_run3
+command: visual_capture.py visual_lamp_roi_run3 --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440
+time: 2026-11-30 22:04:17
+script sha256: 4b7113332c464d95
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 10000, 'AnalogueGain': 1.0, 'ColourGains': (1.0, 1.0), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 3.644960641860962}
+applied by sensor: ExposureTime=9982 AnalogueGain=1.123 ColourGains=(1.0, 1.0)
+method: lsb
+color channels: True
+roi: 200,0,287,440
+LOW=0 HIGH=240 STEP=2
+frames: 16
+capture seconds: 0.53
+usable pixels: 66.76%
+mean |diff| (usable pixels): 1.926
+share |diff| > 2 (usable pixels): 24.52%
+equal pixels skipped (compare only): 0.00%
+samples saved: 1000000
+.bin sha256: fcf419578bb2fbf335312f84487952cbb7bb7f93ed2561d75dcdb10bc99095d5

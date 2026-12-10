@@ -1,0 +1,3 @@
+pi@raspberrypi:~/trng_final $ python3 make_reference.py reference_urandom_run1 
+Saved 1,000,000 samples to data/reference_urandom_run1.bin
+Fraction of 1s: 0.4999  (ideal 0.5000)

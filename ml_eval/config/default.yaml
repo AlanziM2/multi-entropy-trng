@@ -1,0 +1,57 @@
+experiment:
+  seed: 20261130
+  k_max: 256
+  train_frac: 0.70
+  val_frac: 0.15
+  test_frac: 0.15
+  n_samples_control: 1000000
+
+paths:
+  raw_dir: "ml_eval/data/raw"
+  results_dir: "ml_eval/results"
+
+baselines:
+  candidate_lags: [1, 2, 3, 4, 8, 13, 16, 32, 64, 89, 128, 256]
+  counting_orders: [1, 2, 4, 8, 12, 16]
+  laplace_alpha: 0.5
+
+training:
+  batch_size_eval: 2048
+  logreg:
+    context: 256
+    batch_size: 1024
+    lr: 0.003
+    weight_decay: 0.0001
+    max_epochs: 8
+    patience: 3
+  cnn1d:
+    context: 256
+    channels: 96
+    batch_size: 512
+    lr: 0.0015
+    weight_decay: 0.0001
+    max_epochs: 12
+    patience: 4
+  gru:
+    context: 256
+    hidden_size: 128
+    num_layers: 2
+    batch_size: 256
+    lr: 0.002
+    weight_decay: 0.0001
+    max_epochs: 15
+    patience: 5
+    train_stride: 4
+  transformer:
+    context: 256
+    d_model: 128
+    n_heads: 4
+    n_layers: 4
+    d_ff: 512
+    dropout: 0.05
+    batch_size: 256
+    lr: 0.0008
+    weight_decay: 0.01
+    max_epochs: 20
+    patience: 5
+    seq_stride: 32

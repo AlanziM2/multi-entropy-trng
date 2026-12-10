@@ -1,0 +1,5 @@
+test: reference_urandom_run2
+source: os.urandom
+time: 2026-11-30 22:09:33
+samples saved: 1000000
+.bin sha256: 43c6683d460e6f91c84b365ff9ed7e2c919990d2c9ecba1343b4828c45022ced

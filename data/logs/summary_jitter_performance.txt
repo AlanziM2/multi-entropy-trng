@@ -1,0 +1,7 @@
+run                                  H_original     ones
+jitter_performance_lsb_run1            0.865415   0.4995
+jitter_performance_lsb_run2            0.869431   0.5001
+jitter_performance_lsb_run3            0.870017   0.4990
+jitter_performance_compare_run1        0.260754   0.4971
+jitter_performance_compare_run2        0.276899   0.4967
+jitter_performance_compare_run3        0.271320   0.4966

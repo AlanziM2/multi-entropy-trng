@@ -1,0 +1,135 @@
+session start: 2026-11-30 22:03:02
+host: raspberrypi  kernel: 6.18.50+rpt-rpi-2712
+governor: ondemand
+scripts (sha256):
+bdc9c017d4b2ff7cac587a9b76883678223a0d4f50d77a16674158f64f96e641  acoustic_capture.py
+90e19d0ab243d1635572f18478fff322a3f24282a7e3c38d507deecc5e709f7e  jitter_capture.py
+9968ceefdc0b11d92c9082552b1f1154200ba1b6db2f6c7b3598e112667a81fa  keygen.py
+6e9b30557e425df122ca4f2c55f295a87f6ebcfadff675469f2952fe989650bf  make_reference.py
+4b7113332c464d953bd6e5a67eba53d5b7d50c5da0c9010b397767dbd0e0acae  visual_capture.py
+22:03:02 final session: visual --exposure 10000 --gain 1.0 --color --no-wb --high 240, ROI 200,0,287,440
+22:03:07 visual_lamp_roi_run1: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440
+22:03:42 visual_lamp_roi_run2: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440
+22:04:18 visual_lamp_roi_run3: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440
+22:04:53 visual_lamp_roi_run4: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440
+22:05:31 visual_lamp_roi_run5: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440
+22:06:06 visual_lamp_full_run1: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240
+22:06:41 visual_lamp_full_run2: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240
+22:07:16 visual_lamp_full_run3: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240
+22:07:51 visual_lamp_roi_compare_run1: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440 --method compare
+22:08:27 visual_lamp_roi_compare_run2: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440 --method compare
+22:09:02 visual_lamp_roi_compare_run3: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440 --method compare
+22:09:32 reference_urandom_run1: make_reference.py 
+22:09:33 reference_urandom_run2: make_reference.py 
+22:09:33 reference_urandom_run3: make_reference.py 
+22:09:33 reference_urandom_run4: make_reference.py 
+22:09:33 reference_urandom_run5: make_reference.py 
+22:09:54 acoustic_lsb_run1: acoustic_capture.py 
+22:10:25 acoustic_lsb_run2: acoustic_capture.py 
+22:10:57 acoustic_lsb_run3: acoustic_capture.py 
+22:11:29 acoustic_compare_run1: acoustic_capture.py --method compare
+22:12:01 acoustic_compare_run2: acoustic_capture.py --method compare
+22:12:33 acoustic_compare_run3: acoustic_capture.py --method compare
+22:12:49 NIST visual_lamp_roi_run3 done, 6 s, H_original: 0.829323
+22:12:49 NIST visual_lamp_roi_run1 done, 6 s, H_original: 0.827562
+22:12:49 NIST visual_lamp_roi_run4 done, 6 s, H_original: 0.835118
+22:12:49 NIST visual_lamp_roi_run2 done, 6 s, H_original: 0.875733
+22:12:53 NIST visual_lamp_full_run1 done, 4 s, H_original: 0.832865
+22:12:54 NIST visual_lamp_roi_run5 done, 5 s, H_original: 0.842871
+22:12:54 NIST visual_lamp_full_run3 done, 5 s, H_original: 0.839488
+22:12:54 NIST visual_lamp_full_run2 done, 5 s, H_original: 0.842318
+22:12:58 NIST visual_lamp_roi_compare_run2 done, 4 s, H_original: 0.299169
+22:12:58 NIST visual_lamp_roi_compare_run3 done, 4 s, H_original: 0.286168
+22:12:58 NIST visual_lamp_roi_compare_run1 done, 5 s, H_original: 0.128245
+22:12:59 NIST reference_urandom_run1 done, 5 s, H_original: 0.886069
+22:13:03 NIST reference_urandom_run3 done, 5 s, H_original: 0.846679
+22:13:03 NIST reference_urandom_run2 done, 5 s, H_original: 0.837767
+22:13:03 NIST reference_urandom_run4 done, 5 s, H_original: 0.863698
+22:13:04 NIST reference_urandom_run5 done, 5 s, H_original: 0.846253
+22:13:08 NIST acoustic_lsb_run1 done, 5 s, H_original: 0.810747
+22:13:08 NIST acoustic_lsb_run2 done, 5 s, H_original: 0.853746
+22:13:08 NIST acoustic_lsb_run3 done, 5 s, H_original: 0.846493
+22:13:09 NIST acoustic_compare_run1 done, 5 s, H_original: 0.233681
+22:13:13 NIST acoustic_compare_run2 done, 5 s, H_original: 0.233782
+22:13:14 NIST acoustic_compare_run3 done, 6 s, H_original: 0.233363
+22:18:57 jitter_performance_lsb_run1: jitter_capture.py  (governor performance)
+22:19:29 jitter_performance_lsb_run2: jitter_capture.py  (governor performance)
+22:20:01 jitter_performance_lsb_run3: jitter_capture.py  (governor performance)
+22:20:36 jitter_performance_compare_run1: jitter_capture.py --method compare (governor performance)
+22:21:17 jitter_performance_compare_run2: jitter_capture.py --method compare (governor performance)
+22:21:57 jitter_performance_compare_run3: jitter_capture.py --method compare (governor performance)
+22:22:12 NIST jitter_performance_compare_run1 done, 5 s, H_original: 0.260754
+22:22:12 NIST jitter_performance_lsb_run1 done, 5 s, H_original: 0.865415
+22:22:13 NIST jitter_performance_lsb_run3 done, 6 s, H_original: 0.870017
+22:22:13 NIST jitter_performance_lsb_run2 done, 6 s, H_original: 0.869431
+22:22:17 NIST jitter_performance_compare_run2 done, 5 s, H_original: 0.276899
+22:22:17 NIST jitter_performance_compare_run3 done, 5 s, H_original: 0.271320
+22:24:06 keygen.py H set to tonight's lowest runs: 69660f910e22f13227b7a383969b1a0a3e7676c43321df2508139c36fd469173  keygen.py (governor performance)
+22:24:11 keygen_visual_run1: visual_capture.py --countdown 0 --samples 4096 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440
+22:24:12 keygen_acoustic_run1: acoustic_capture.py --samples 4096
+22:24:17 keygen_jitter_run1: jitter_capture.py --samples 4096
+22:24:17 keygen_run1: keygen.py data/keygen_visual_run1.bin data/keygen_acoustic_run1.bin data/keygen_jitter_run1.bin --bench
+22:24:21 keygen_visual_run2: visual_capture.py --countdown 0 --samples 4096 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440
+22:24:23 keygen_acoustic_run2: acoustic_capture.py --samples 4096
+22:24:27 keygen_jitter_run2: jitter_capture.py --samples 4096
+22:24:27 keygen_run2: keygen.py data/keygen_visual_run2.bin data/keygen_acoustic_run2.bin data/keygen_jitter_run2.bin --bench
+22:24:28 keygen_dead: keygen.py data/keygen_dead_visual.bin data/keygen_acoustic_run1.bin data/keygen_jitter_run1.bin
+22:25:43 CPU load test start, governor performance, temp=35.1'C throttled=0x0 freq=2400000
+22:25:48 load running: 0.40 0.34 0.22 5/329 6108 temp=40.6'C throttled=0x0 freq=2400000
+22:26:15 jitter_performance_load_lsb_run1: jitter_capture.py (governor performance, 4 busy processes) temp=42.8'C throttled=0x0 freq=2400000
+22:26:42 jitter_performance_load_lsb_run2: jitter_capture.py (governor performance, 4 busy processes) temp=45.0'C throttled=0x0 freq=2400000
+22:27:08 jitter_performance_load_lsb_run3: jitter_capture.py (governor performance, 4 busy processes) temp=45.5'C throttled=0x0 freq=2400000
+22:27:08 CPU load stopped, temp=44.4'C throttled=0x0 freq=2400000
+22:27:13 NIST jitter_performance_load_lsb_run1 done, 5 s, H_original: 0.485509
+22:27:13 NIST jitter_performance_load_lsb_run3 done, 5 s, H_original: 0.847410
+22:27:13 NIST jitter_performance_load_lsb_run2 done, 5 s, H_original: 0.643421
+22:28:57 jitter_ondemand_lsb_run1: jitter_capture.py  (governor ondemand)
+22:29:29 jitter_ondemand_lsb_run2: jitter_capture.py  (governor ondemand)
+22:30:01 jitter_ondemand_lsb_run3: jitter_capture.py  (governor ondemand)
+22:30:42 jitter_ondemand_compare_run1: jitter_capture.py --method compare (governor ondemand)
+22:31:22 jitter_ondemand_compare_run2: jitter_capture.py --method compare (governor ondemand)
+22:32:03 jitter_ondemand_compare_run3: jitter_capture.py --method compare (governor ondemand)
+22:32:18 NIST jitter_ondemand_lsb_run3 done, 5 s, H_original: 0.530062
+22:32:18 NIST jitter_ondemand_compare_run1 done, 5 s, H_original: 0.269706
+22:32:18 NIST jitter_ondemand_lsb_run1 done, 5 s, H_original: 0.861375
+22:32:18 NIST jitter_ondemand_lsb_run2 done, 5 s, H_original: 0.871764
+22:32:23 NIST jitter_ondemand_compare_run3 done, 5 s, H_original: 0.266057
+22:32:24 NIST jitter_ondemand_compare_run2 done, 6 s, H_original: 0.006725
+22:34:08 acoustic_noisy_lsb_run1: acoustic_capture.py (noisy room: music)
+22:34:33 acoustic_noisy_lsb_run2: acoustic_capture.py (noisy room: music)
+22:34:57 acoustic_noisy_lsb_run3: acoustic_capture.py (noisy room: music)
+22:35:04 NIST acoustic_noisy_lsb_run1 done, 4 s, H_original: 0.835501
+22:35:04 NIST acoustic_noisy_lsb_run2 done, 4 s, H_original: 0.816428
+22:35:05 NIST acoustic_noisy_lsb_run3 done, 5 s, H_original: 0.841069
+22:36:29 visual condition 'lampoff': lamp switched off, room light unchanged
+22:36:56 visual_lampoff_roi_run1: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440 (lamp switched off, room light unchanged)
+22:37:32 visual_lampoff_roi_run2: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440 (lamp switched off, room light unchanged)
+22:38:09 visual_lampoff_roi_run3: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440 (lamp switched off, room light unchanged)
+22:38:34 visual_lampoff_full_run1: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 (lamp switched off, room light unchanged)
+22:38:59 visual_lampoff_full_run2: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 (lamp switched off, room light unchanged)
+22:39:24 visual_lampoff_full_run3: visual_capture.py --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 (lamp switched off, room light unchanged)
+22:39:40 NIST visual_lampoff_roi_run1 done, 6 s, H_original: 0.076372
+22:39:40 NIST visual_lampoff_roi_run2 done, 6 s, H_original: 0.079695
+22:39:41 NIST visual_lampoff_roi_run3 done, 7 s, H_original: 0.069006
+22:39:43 NIST visual_lampoff_full_run1 done, 9 s, H_original: 0.096445
+22:39:49 NIST visual_lampoff_full_run2 done, 9 s, H_original: 0.097228
+22:39:49 NIST visual_lampoff_full_run3 done, 9 s, H_original: 0.096210
+22:51:20 restart test jitter (restarttrial): start at row 0 of 5, governor performance
+22:51:44 restart test jitter (restarttrial): 5 rows in 24 s
+22:51:44 restart test visual (restarttrial): start at row 0 of 5, governor performance
+22:52:08 restart test visual (restarttrial): 5 rows in 24 s
+22:52:08 VISUAL RESTART TEST FINISHED (restarttrial) - the lamp can be switched off
+22:52:08 restart test acoustic (restarttrial): start at row 0 of 5, governor performance
+22:52:14 restart test acoustic (restarttrial): 5 rows in 6 s
+22:52:14 RESTART TESTS COMPLETE (restarttrial)
+22:52:59 restart test jitter (restart): start at row 0 of 1000, governor performance
+00:11:58 restart test jitter (restart): 1000 rows in 4739 s
+00:11:58 restart test visual (restart): start at row 0 of 1000, governor performance
+01:34:17 restart test visual (restart): 1000 rows in 4939 s
+01:34:17 VISUAL RESTART TEST FINISHED (restart) - the lamp can be switched off
+01:34:17 restart test acoustic (restart): start at row 0 of 1000, governor performance
+01:54:04 restart test acoustic (restart): 1000 rows in 1187 s
+01:54:39 ea_restart jitter done:  min(H_r, H_c, H_I): 0.823685  
+01:55:14 ea_restart visual done:  min(H_r, H_c, H_I): 0.825720  
+01:55:49 ea_restart acoustic done:  min(H_r, H_c, H_I): 0.809454  
+01:55:49 RESTART TESTS COMPLETE (restart)

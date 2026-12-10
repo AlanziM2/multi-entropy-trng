@@ -1,0 +1,17 @@
+test: high240_check_full
+command: visual_capture.py high240_check_full --countdown 0 --exposure 10000 --gain 1.0 --high 240
+time: 2026-11-30 21:42:31
+script sha256: f273ebe76bd0becd
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 10000, 'AnalogueGain': 1.0, 'ColourGains': (0.6941769123077393, 1.3276640176773071), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 3.339092493057251}
+applied by sensor: ExposureTime=9982 AnalogueGain=1.123
+method: lsb
+roi: 0,0,640,480
+LOW=0 HIGH=240 STEP=2
+frames: 14
+capture seconds: 0.46
+usable pixels: 95.28%
+mean |diff| (usable pixels): 1.421
+share |diff| > 2 (usable pixels): 16.12%
+equal pixels skipped (compare only): 0.00%
+samples saved: 1000000
+.bin sha256: 6f9a66e30a894b8a6d640511173323bd2a6cf86afc7a0830657cfe28109a2485

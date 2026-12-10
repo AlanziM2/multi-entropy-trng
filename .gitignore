@@ -1,0 +1,45 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+!data/nist/last_run.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Raw captures and large media (keep on Pi or backup)
+*.bin
+!ml_eval/data/raw/urandom_ref.bin
+*.pt
+*.pth
+*.wav
+*.mp4
+*.zip
+*.rar
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Secrets: never commit these
+*recovery-codes*
+*.env
+*.pem
+*.key

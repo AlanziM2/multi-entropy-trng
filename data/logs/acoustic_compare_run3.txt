@@ -1,0 +1,14 @@
+pi@raspberrypi:~/trng_final $ python3 acoustic_capture.py acoustic_compare_run3 --method compare
+Recording from 'USB PnP' at 48000 Hz, method = compare
+  47,589 / 1,000,000 samples  95,128 / 1,000,000 samples  142,671 / 1,000,000 samples  190,203 / 1,000,000 samples  237,749 / 1,000,000 samples  285,318 / 1,000,000 samples  332,864 / 1,000,000 samples  380,427 / 1,000,000 samples  428,013 / 1,000,000 samples  475,569 / 1,000,000 samples  523,148 / 1,000,000 samples  570,720 / 1,000,000 samples  618,269 / 1,000,000 samples  665,861 / 1,000,000 samples  713,452 / 1,000,000 samples  761,021 / 1,000,000 samples  808,633 / 1,000,000 samples  856,188 / 1,000,000 samples  903,767 / 1,000,000 samples  951,307 / 1,000,000 samples  998,853 / 1,000,000 samples  1,000,000 / 1,000,000 samples
+test: acoustic_compare_run3
+method: compare
+rate: 48000 Hz
+recording seconds: 22.1
+amplitude range (first 2 s): -834 to 1000
+distinct values (first 2 s): 1567
+clipped samples: 0.000%
+equal neighbours skipped: 0.90%
+overflows: 0
+Saved 1,000,000 samples to data/acoustic_compare_run3.bin
+Fraction of 1s: 0.5094  (ideal 0.5000)

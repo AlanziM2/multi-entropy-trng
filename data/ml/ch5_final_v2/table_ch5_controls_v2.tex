@@ -1,0 +1,20 @@
+% Auto-generated unified multi-seed Chapter 5 control calibration table
+\begin{table}[H]
+\centering
+\caption{Multi-seed median next-bit test accuracy (\%) and minimum empirical model-implied entropy ($H_{\text{model}}$) across 1,000,000-bit control and reference streams ($k_{\max}=256$). Note: \texttt{lfsr\_16} repeats every 65,535 bits (memorization/lookup), whereas \texttt{lfsr\_31} (period $2^{31}-1$) does not repeat within $10^6$ bits (rule learning).}
+\label{tab:eval-ml-controls}
+\footnotesize
+\begin{tabular}{l r r r r r r r}
+\toprule
+\textbf{Stream} & \textbf{Majority} & \textbf{Counting} & \textbf{LogReg} & \textbf{1D-CNN} & \textbf{GRU} & \textbf{Transformer} & \textbf{Min $H_{\text{model}}$} \\
+\midrule
+\texttt{bias\_55} & 54.91 & 54.91 & 54.91 & 54.91 & 54.91 & 54.91 & 0.8648 \\
+\texttt{markov\_55} & 50.21 & 54.99 & 54.99 & 54.99 & 54.99 & 54.99 & 0.8628 \\
+\texttt{lag\_13} & 49.77 & 54.82 & 59.93 & 59.93 & 59.93 & 59.93 & 0.7387 \\
+\texttt{lfsr\_16} & 49.97 & 100.00 & 49.96 & 50.11 & 49.94 & 50.03 & 0.0000 \\
+\texttt{lfsr\_31} & 50.13 & 50.03 & 49.90 & 100.00 & 99.99 & 100.00 & 0.0000 \\
+\texttt{xor\_13\_89} & 49.98 & 49.90 & 49.83 & 85.00 & 49.98 & 85.00 & 0.2345 \\
+\texttt{urandom\_ref} & 49.95 & 49.99 & 49.95 & 50.09 & 50.05 & 50.02 & 0.9974 \\
+\bottomrule
+\end{tabular}
+\end{table}

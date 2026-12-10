@@ -1,0 +1,19 @@
+[6:11:09.784128253] [27178]  INFO Camera camera_manager.cpp:340 libcamera v0.7.2+rpt20260817
+[6:11:09.792991827] [27181]  INFO RPI pisp.cpp:725 libpisp version v1.7.0 07-08-2026 (09:22:13)
+[6:11:09.793701066] [27181]  WARN CameraSensorProperties camera_sensor_properties.cpp:612 No static properties available for 'imx708_noir'
+[6:11:09.793711103] [27181]  WARN CameraSensorProperties camera_sensor_properties.cpp:614 Please consider updating the camera sensor properties database
+[6:11:09.801961271] [27181]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /usr/share/libcamera/ipa/rpi/pisp/imx708_noir.json
+[6:11:09.808709461] [27181]  WARN CameraSensor camera_sensor_legacy.cpp:502 'imx708_noir': No sensor delays found in static properties. Assuming unverified defaults.
+[6:11:09.809102886] [27181]  INFO Camera camera_manager.cpp:223 Adding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/imx708@1a' for pipeline handler rpi/pisp
+[6:11:09.809112794] [27181]  INFO RPI pisp.cpp:1186 Registered camera /base/axi/pcie@1000120000/rp1/i2c@88000/imx708@1a to CFE device /dev/media0 and ISP device /dev/media1 using PiSP variant BCM2712_D0
+[6:11:09.811471381] [27181]  WARN V4L2 v4l2_pixelformat.cpp:346 Unsupported V4L2 pixel format Nc30
+[6:11:09.811485529] [27181]  WARN V4L2 v4l2_pixelformat.cpp:346 Unsupported V4L2 pixel format Nc12
+[6:11:09.812048139] [27178]  INFO Camera camera.cpp:1216 configuring streams: (0) 640x480-RGB888/SMPTE170M/Rec709/None/Full (1) 1536x864-BGGR_PISP_COMP1/RAW
+[6:11:09.812149676] [27181]  INFO RPI pisp.cpp:1502 Sensor: /base/axi/pcie@1000120000/rp1/i2c@88000/imx708@1a - Selected sensor format: 1536x864-SBGGR10_1X10/RAW - Selected CFE format: 1536x864-PC1B/RAW
+>>> HOLD STILL <<<
+DONE - you can move now
+Saved 1,000 samples to data/restart_tmp_visual.bin
+Frames used: 1  in 0.0 s  (method=lsb, roi=200,0,287,440)
+Usable (not black/saturated) pixels: 77.91%
+Share of usable pixels changing by more than 2: 24.89%
+Fraction of 1s: 0.5000  (ideal 0.5000)

@@ -1,0 +1,17 @@
+test: high240_check_roi
+command: visual_capture.py high240_check_roi --countdown 0 --roi 304,10,136,460 --exposure 10000 --gain 1.0 --high 240
+time: 2026-11-30 21:42:26
+script sha256: f273ebe76bd0becd
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 10000, 'AnalogueGain': 1.0, 'ColourGains': (0.7013026475906372, 1.3734214305877686), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 3.7716639041900635}
+applied by sensor: ExposureTime=9982 AnalogueGain=1.123
+method: lsb
+roi: 304,10,136,460
+LOW=0 HIGH=240 STEP=2
+frames: 109
+capture seconds: 3.63
+usable pixels: 58.94%
+mean |diff| (usable pixels): 1.980
+share |diff| > 2 (usable pixels): 21.95%
+equal pixels skipped (compare only): 0.00%
+samples saved: 1000000
+.bin sha256: e60322b48220df674305967e69071e1d51d7ea85cbe794bc1f0bf9bb48d26126

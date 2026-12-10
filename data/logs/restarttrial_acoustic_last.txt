@@ -1,0 +1,13 @@
+Recording from 'USB PnP' at 48000 Hz, method = lsb
+  1,000 / 1,000 samples
+test: restarttrial_tmp_acoustic
+method: lsb
+rate: 48000 Hz
+recording seconds: 1.0
+amplitude range (first 2 s): -791 to 1009
+distinct values (first 2 s): 1532
+clipped samples: 0.000%
+equal neighbours skipped: 0.00%
+overflows: 0
+Saved 1,000 samples to data/restarttrial_tmp_acoustic.bin
+Fraction of 1s: 0.4770  (ideal 0.5000)

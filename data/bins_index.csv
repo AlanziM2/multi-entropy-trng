@@ -1,0 +1,91 @@
+file,source,bytes,nist_min_entropy,note
+data/acoustic_compare_run1.bin,acoustic,1000000,0.233681,
+data/acoustic_compare_run2.bin,acoustic,1000000,0.233782,
+data/acoustic_compare_run3.bin,acoustic,1000000,0.233363,
+data/acoustic_lsb_run1.bin,acoustic,1000000,0.810747,
+data/acoustic_lsb_run2.bin,acoustic,1000000,0.853746,
+data/acoustic_lsb_run3.bin,acoustic,1000000,0.846493,
+data/acoustic_noisy_lsb_run1.bin,acoustic,1000000,0.835501,
+data/acoustic_noisy_lsb_run2.bin,acoustic,1000000,0.816428,
+data/acoustic_noisy_lsb_run3.bin,acoustic,1000000,0.841069,
+data/color240_test.bin,visual,1000000,0.870518,
+data/color_test.bin,visual,1000000,0.136215,
+data/fixed_check.bin,visual,100000,,
+data/flicker_visual_lamp_full_run1.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/flicker_visual_lamp_full_run2.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/flicker_visual_lamp_full_run3.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/flicker_visual_lamp_roi_compare_run1.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/flicker_visual_lamp_roi_compare_run2.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/flicker_visual_lamp_roi_compare_run3.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/flicker_visual_lamp_roi_run1.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/flicker_visual_lamp_roi_run2.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/flicker_visual_lamp_roi_run3.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/flicker_visual_lamp_roi_run4.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/flicker_visual_lamp_roi_run5.bin,visual,1000000,,old: 100 Hz flicker contaminated
+data/gray_test.bin,visual,1000000,0.852416,
+data/high240_check_full.bin,visual,1000000,0.874375,
+data/high240_check_roi.bin,visual,1000000,0.855614,
+data/jitter_ondemand_compare_run1.bin,jitter,1000000,0.269706,
+data/jitter_ondemand_compare_run2.bin,jitter,1000000,0.006725,
+data/jitter_ondemand_compare_run3.bin,jitter,1000000,0.266057,
+data/jitter_ondemand_lsb_run1.bin,jitter,1000000,0.861375,
+data/jitter_ondemand_lsb_run2.bin,jitter,1000000,0.871764,
+data/jitter_ondemand_lsb_run3.bin,jitter,1000000,0.530062,
+data/jitter_performance_compare_run1.bin,jitter,1000000,0.260754,
+data/jitter_performance_compare_run2.bin,jitter,1000000,0.276899,
+data/jitter_performance_compare_run3.bin,jitter,1000000,0.271320,
+data/jitter_performance_load_lsb_run1.bin,jitter,1000000,0.485509,
+data/jitter_performance_load_lsb_run2.bin,jitter,1000000,0.643421,
+data/jitter_performance_load_lsb_run3.bin,jitter,1000000,0.847410,
+data/jitter_performance_lsb_run1.bin,jitter,1000000,0.865415,
+data/jitter_performance_lsb_run2.bin,jitter,1000000,0.869431,
+data/jitter_performance_lsb_run3.bin,jitter,1000000,0.870017,
+data/keygen_acoustic_run1.bin,acoustic,4096,,4096-sample keygen input
+data/keygen_acoustic_run2.bin,acoustic,4096,,4096-sample keygen input
+data/keygen_dead_visual.bin,visual,4096,,all zeros: dead-source test
+data/keygen_jitter_run1.bin,jitter,4096,,4096-sample keygen input
+data/keygen_jitter_run2.bin,jitter,4096,,4096-sample keygen input
+data/keygen_visual_run1.bin,visual,4096,,4096-sample keygen input
+data/keygen_visual_run2.bin,visual,4096,,4096-sample keygen input
+data/lampwide_check.bin,visual,1000000,0.850328,
+data/nowb240_test.bin,visual,1000000,0.919590,
+data/nowb255_test.bin,visual,1000000,0.048503,
+data/pilot_visual_roi.bin,visual,100000,,
+data/premove_visual_lamp_roi_run1.bin,visual,1000000,,old: before camera was lowered
+data/reference_urandom_run1.bin,os.urandom,1000000,0.886069,
+data/reference_urandom_run2.bin,os.urandom,1000000,0.837767,
+data/reference_urandom_run3.bin,os.urandom,1000000,0.846679,
+data/reference_urandom_run4.bin,os.urandom,1000000,0.863698,
+data/reference_urandom_run5.bin,os.urandom,1000000,0.846253,
+data/restart_acoustic.bin,acoustic,1000000,0.809454,restart test 1000x1000, min(H_r,H_c,H_I)
+data/restart_jitter.bin,jitter,1000000,0.823685,restart test 1000x1000, min(H_r,H_c,H_I)
+data/restart_visual.bin,visual,1000000,0.825720,restart test 1000x1000, min(H_r,H_c,H_I)
+data/stuck_visual_lamp_full_run1.bin,visual,1000000,,old: stuck near-saturated pixels
+data/stuck_visual_lamp_full_run2.bin,visual,1000000,,old: stuck near-saturated pixels
+data/stuck_visual_lamp_full_run3.bin,visual,1000000,,old: stuck near-saturated pixels
+data/stuck_visual_lamp_roi_compare_run1.bin,visual,1000000,,old: stuck near-saturated pixels
+data/stuck_visual_lamp_roi_compare_run2.bin,visual,1000000,,old: stuck near-saturated pixels
+data/stuck_visual_lamp_roi_compare_run3.bin,visual,1000000,,old: stuck near-saturated pixels
+data/stuck_visual_lamp_roi_run1.bin,visual,1000000,,old: stuck near-saturated pixels
+data/stuck_visual_lamp_roi_run2.bin,visual,1000000,,old: stuck near-saturated pixels
+data/stuck_visual_lamp_roi_run3.bin,visual,1000000,,old: stuck near-saturated pixels
+data/stuck_visual_lamp_roi_run4.bin,visual,1000000,,old: stuck near-saturated pixels
+data/stuck_visual_lamp_roi_run5.bin,visual,1000000,,old: stuck near-saturated pixels
+data/visual_lamp_full_run1.bin,visual,1000000,0.832865,
+data/visual_lamp_full_run2.bin,visual,1000000,0.842318,
+data/visual_lamp_full_run3.bin,visual,1000000,0.839488,
+data/visual_lamp_roi_compare_run1.bin,visual,1000000,0.128245,
+data/visual_lamp_roi_compare_run2.bin,visual,1000000,0.299169,
+data/visual_lamp_roi_compare_run3.bin,visual,1000000,0.286168,
+data/visual_lamp_roi_run1.bin,visual,1000000,0.827562,
+data/visual_lamp_roi_run2.bin,visual,1000000,0.875733,
+data/visual_lamp_roi_run3.bin,visual,1000000,0.829323,
+data/visual_lamp_roi_run4.bin,visual,1000000,0.835118,
+data/visual_lamp_roi_run5.bin,visual,1000000,0.842871,
+data/visual_lampoff_full_run1.bin,visual,1000000,0.096445,
+data/visual_lampoff_full_run2.bin,visual,1000000,0.097228,
+data/visual_lampoff_full_run3.bin,visual,1000000,0.096210,
+data/visual_lampoff_roi_run1.bin,visual,569660,0.076372,
+data/visual_lampoff_roi_run2.bin,visual,629276,0.079695,
+data/visual_lampoff_roi_run3.bin,visual,665477,0.069006,
+data/warm_check.bin,visual,100000,,

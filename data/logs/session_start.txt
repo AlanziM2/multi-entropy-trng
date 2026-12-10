@@ -1,0 +1,9 @@
+session start: 2026-11-30 22:03:02
+host: raspberrypi  kernel: 6.18.50+rpt-rpi-2712
+governor: ondemand
+scripts (sha256):
+bdc9c017d4b2ff7cac587a9b76883678223a0d4f50d77a16674158f64f96e641  acoustic_capture.py
+90e19d0ab243d1635572f18478fff322a3f24282a7e3c38d507deecc5e709f7e  jitter_capture.py
+9968ceefdc0b11d92c9082552b1f1154200ba1b6db2f6c7b3598e112667a81fa  keygen.py
+6e9b30557e425df122ca4f2c55f295a87f6ebcfadff675469f2952fe989650bf  make_reference.py
+4b7113332c464d953bd6e5a67eba53d5b7d50c5da0c9010b397767dbd0e0acae  visual_capture.py

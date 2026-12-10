@@ -1,0 +1,9 @@
+test: acoustic_compare_run3
+method: compare
+rate: 48000 Hz
+recording seconds: 22.1
+amplitude range (first 2 s): -834 to 1000
+distinct values (first 2 s): 1567
+clipped samples: 0.000%
+equal neighbours skipped: 0.90%
+overflows: 0

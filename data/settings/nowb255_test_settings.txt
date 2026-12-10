@@ -1,0 +1,18 @@
+test: nowb255_test
+command: visual_capture.py nowb255_test --countdown 0 --roi 200,0,287,440 --exposure 10000 --gain 1.0 --color --no-wb --high 255
+time: 2026-11-30 21:58:17
+script sha256: 4b7113332c464d95
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 10000, 'AnalogueGain': 1.0, 'ColourGains': (1.0, 1.0), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 3.575831413269043}
+applied by sensor: ExposureTime=9982 AnalogueGain=1.123 ColourGains=(1.0, 1.0)
+method: lsb
+color channels: True
+roi: 200,0,287,440
+LOW=0 HIGH=255 STEP=2
+frames: 13
+capture seconds: 0.43
+usable pixels: 84.76%
+mean |diff| (usable pixels): 1.575
+share |diff| > 2 (usable pixels): 18.98%
+equal pixels skipped (compare only): 0.00%
+samples saved: 1000000
+.bin sha256: 0c681452fbf04cd55898d76537c42ede2502e5ebe79f08aae02f662e3c5386bf

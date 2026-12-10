@@ -1,0 +1,27 @@
+pi@raspberrypi:~/trng_final $ python3 jitter_capture.py jitter_ondemand_compare_run1 --method compare
+Measuring CPU timing jitter, work = 1000, method = compare
+  batch 1: median 1214 ticks, odd 50.3%
+  batch 2: median 1159 ticks, odd 50.0%
+  batch 3: median 1159 ticks, odd 49.3%
+  batch 4: median 1159 ticks, odd 49.3%
+  batch 5: median 1159 ticks, odd 50.2%
+  batch 6: median 1155 ticks, odd 51.2%
+  batch 7: median 1154 ticks, odd 50.4%
+test: jitter_ondemand_compare_run1
+method: compare
+work: 1000
+tick: 18.52 ns (54.0 MHz)
+gc off: False
+seconds: 30.3
+most common durations (first batch): 1214 ticks 23.5%, 1215 ticks 22.4%, 1213 ticks 16.7%, 1216 ticks 14.1%, 1212 ticks 8.4%
+distinct tick values (first batch): 229
+equal neighbours skipped: 20.50%
+batch 1: median 1214 ticks, odd 50.3%
+batch 2: median 1159 ticks, odd 50.0%
+batch 3: median 1159 ticks, odd 49.3%
+batch 4: median 1159 ticks, odd 49.3%
+batch 5: median 1159 ticks, odd 50.2%
+batch 6: median 1155 ticks, odd 51.2%
+batch 7: median 1154 ticks, odd 50.4%
+Saved 1,000,000 samples to data/jitter_ondemand_compare_run1.bin
+Fraction of 1s: 0.4966  (ideal 0.5000)

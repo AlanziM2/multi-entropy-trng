@@ -1,0 +1,16 @@
+test: visual_lamp_full_run2
+command: visual_capture.py visual_lamp_full_run2 --countdown 0
+time: 2026-11-30 21:20:12
+script sha256: a8af1265b71aaefb
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 3462, 'AnalogueGain': 1.1228070259094238, 'ColourGains': (0.700752317905426, 1.3163784742355347), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 2.2186381816864014}
+method: lsb
+roi: 0,0,640,480
+LOW=0 HIGH=255 STEP=2
+frames: 14
+capture seconds: 0.45
+usable pixels: 96.80%
+mean |diff| (usable pixels): 3.507
+share |diff| > 2 (usable pixels): 47.09%
+equal pixels skipped (compare only): 0.00%
+samples saved: 1000000
+.bin sha256: 02529718cddea6209f6db1b7ab7df173a6f3b2a53d1399ee18e0a2c5a737fedd

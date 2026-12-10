@@ -1,0 +1,9 @@
+test: acoustic_lsb_run3
+method: lsb
+rate: 48000 Hz
+recording seconds: 21.1
+amplitude range (first 2 s): -895 to 1000
+distinct values (first 2 s): 1605
+clipped samples: 0.000%
+equal neighbours skipped: 0.00%
+overflows: 0

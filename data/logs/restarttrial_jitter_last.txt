@@ -1,0 +1,14 @@
+Measuring CPU timing jitter, work = 1000, method = lsb
+  batch 1: median 1186 ticks, odd 50.0%
+test: restarttrial_tmp_jitter
+method: lsb
+work: 1000
+tick: 18.52 ns (54.0 MHz)
+gc off: False
+seconds: 4.4
+most common durations (first batch): 1186 ticks 28.8%, 1185 ticks 23.6%, 1187 ticks 20.5%, 1184 ticks 10.6%, 1188 ticks 9.2%
+distinct tick values (first batch): 170
+equal neighbours skipped: 0.00%
+batch 1: median 1186 ticks, odd 50.0%
+Saved 1,000 samples to data/restarttrial_tmp_jitter.bin
+Fraction of 1s: 0.5300  (ideal 0.5000)

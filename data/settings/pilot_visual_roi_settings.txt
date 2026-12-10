@@ -1,0 +1,16 @@
+test: pilot_visual_roi
+command: visual_capture.py pilot_visual_roi --countdown 0 --samples 100000 --roi 304,10,136,460
+time: 2026-11-30 20:02:21
+script sha256: a8af1265b71aaefb
+locked settings: {'AeEnable': False, 'AwbEnable': False, 'ExposureTime': 9982, 'AnalogueGain': 1.3708165884017944, 'ColourGains': (0.6914930939674377, 1.3325436115264893), 'AfMode': <AfModeEnum.Manual: 0>, 'LensPosition': 3.415239095687866}
+method: lsb
+roi: 304,10,136,460
+LOW=0 HIGH=255 STEP=2
+frames: 7
+capture seconds: 0.23
+usable pixels: 99.99%
+mean |diff| (usable pixels): 1.508
+share |diff| > 2 (usable pixels): 18.81%
+equal pixels skipped (compare only): 0.00%
+samples saved: 100000
+.bin sha256: 33a57d36480dd76e88378d5df25e9f12cb6d2bf774d7640d8e5a9cb78aad9988

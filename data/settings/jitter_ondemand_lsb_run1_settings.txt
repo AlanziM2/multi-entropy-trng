@@ -1,0 +1,14 @@
+test: jitter_ondemand_lsb_run1
+method: lsb
+work: 1000
+tick: 18.52 ns (54.0 MHz)
+gc off: False
+seconds: 21.3
+most common durations (first batch): 1187 ticks 28.7%, 1188 ticks 22.4%, 1186 ticks 21.8%, 1189 ticks 11.0%, 1185 ticks 8.7%
+distinct tick values (first batch): 226
+equal neighbours skipped: 0.00%
+batch 1: median 1187 ticks, odd 49.9%
+batch 2: median 1137 ticks, odd 49.9%
+batch 3: median 1138 ticks, odd 50.1%
+batch 4: median 1137 ticks, odd 50.1%
+batch 5: median 1137 ticks, odd 50.2%

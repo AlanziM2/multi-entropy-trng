@@ -1,0 +1,8 @@
+pi@raspberrypi:~/trng_final $ python3 visual_capture.py visual_lamp_roi_compare_run3 --countdown 0 --exposure 10000 --gain 1.0 --color --no-wb --high 240 --roi 200,0,287,440 --method compare
+>>> HOLD STILL <<<
+DONE - you can move now
+Saved 1,000,000 samples to data/visual_lamp_roi_compare_run3.bin
+Frames used: 18  in 0.6 s  (method=compare, roi=200,0,287,440)
+Usable (not black/saturated) pixels: 78.25%
+Share of usable pixels changing by more than 2: 20.51%
+Fraction of 1s: 0.5061  (ideal 0.5000)

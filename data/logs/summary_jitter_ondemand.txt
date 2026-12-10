@@ -1,0 +1,7 @@
+run                                  H_original     ones
+jitter_ondemand_lsb_run1               0.861375   0.5002
+jitter_ondemand_lsb_run2               0.871764   0.5005
+jitter_ondemand_lsb_run3               0.530062   0.4988
+jitter_ondemand_compare_run1           0.269706   0.4966
+jitter_ondemand_compare_run2           0.006725   0.4971
+jitter_ondemand_compare_run3           0.266057   0.4965

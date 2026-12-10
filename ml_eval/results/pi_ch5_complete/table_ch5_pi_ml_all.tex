@@ -1,0 +1,66 @@
+% Auto-generated unified Chapter 5 ML table (includes Majority baseline, restart streams, and faulty-settings labels)
+\begin{table}[H]
+\centering
+\caption{Three-seed median next-bit test accuracy (\%), minimum model-implied entropy ($H_{\text{model}}$), and NIST SP 800-90B min-entropy across Raspberry Pi 5 captures. Note: for \texttt{lampoff} runs ($\approx 89\%$ zeros), the \textbf{Maj.} column shows the accuracy already achieved by constant-zero guessing alone; \texttt{flicker\_*} and \texttt{stuck\_*}/\texttt{nowb255} are faulty development settings (rejected).}
+\label{tab:eval-ml-pi}
+\scriptsize
+\begin{tabular}{l l r r r r r r r r}
+\toprule
+\textbf{Stream} & \textbf{Split} & \textbf{Maj.} & \textbf{Count} & \textbf{LogReg} & \textbf{1D-CNN} & \textbf{GRU} & \textbf{Transf.} & \textbf{Min $H_{\text{mod}}$} & \textbf{NIST $H_{\min}$} \\
+\midrule
+\multicolumn{10}{l}{\textit{Final Baseline LSB Captures \& OS Reference}} \\
+\midrule
+\texttt{visual\_lamp\_roi\_run1} & within & 49.82 & 49.68 & 50.16 & 50.23 & 50.17 & 50.18 & 0.9908 & 0.8276 \\
+\texttt{visual\_lamp\_roi\_run1$\rightarrow$visual\_lamp\_roi\_run2} & cross & 49.98 & 49.92 & 50.01 & 49.96 & 50.02 & 50.02 & 0.9967 & 0.8757 \\
+\texttt{visual\_lamp\_roi\_run1$\rightarrow$visual\_lamp\_roi\_run3} & cross & 50.10 & 50.02 & 50.03 & 50.02 & 49.90 & 50.01 & 0.9971 & 0.8293 \\
+\texttt{visual\_lamp\_full\_run1} & within & 50.08 & 50.08 & 49.81 & 50.12 & 50.08 & 50.03 & 0.9945 & 0.8329 \\
+\texttt{visual\_lamp\_full\_run1$\rightarrow$visual\_lamp\_full\_run2} & cross & 50.10 & 50.10 & 49.99 & 49.95 & 50.10 & 50.06 & 0.9972 & 0.8423 \\
+\texttt{acoustic\_lsb\_run1} & within & 50.42 & 50.00 & 50.05 & 50.13 & 50.41 & 50.34 & 0.9881 & 0.8107 \\
+\texttt{acoustic\_lsb\_run1$\rightarrow$acoustic\_lsb\_run2} & cross & 50.05 & 50.01 & 49.99 & 49.99 & 50.05 & 50.01 & 0.9987 & 0.8537 \\
+\texttt{acoustic\_lsb\_run1$\rightarrow$acoustic\_lsb\_run3} & cross & 49.89 & 49.92 & 49.92 & 50.03 & 49.89 & 49.90 & 0.9967 & 0.8465 \\
+\texttt{jitter\_performance\_lsb\_run1} & within & 50.01 & 50.26 & 50.03 & 50.04 & 50.05 & 49.98 & 0.9898 & 0.8654 \\
+\texttt{jitter\_performance\_lsb\_run1$\rightarrow$jitter\_performance\_lsb\_run2} & cross & 50.00 & 50.03 & 50.04 & 50.07 & 49.95 & 49.97 & 0.9974 & 0.8694 \\
+\texttt{jitter\_performance\_lsb\_run1$\rightarrow$jitter\_performance\_lsb\_run3} & cross & 50.10 & 50.00 & 49.98 & 50.04 & 49.98 & 50.05 & 0.9970 & 0.8700 \\
+\texttt{reference\_urandom\_run1} & within & 49.94 & 49.87 & 50.03 & 49.90 & 49.99 & 50.06 & 0.9962 & 0.8861 \\
+\texttt{reference\_urandom\_run1$\rightarrow$reference\_urandom\_run2} & cross & 49.96 & 50.04 & 50.04 & 49.97 & 50.05 & 50.04 & 0.9987 & 0.8378 \\
+\midrule
+\multicolumn{10}{l}{\textit{NIST SP 800-90B Restart Streams ($1000 \times 1000$, $\min(H_r, H_c, H_I)$)}} \\
+\midrule
+\texttt{restart\_visual} & within & 50.12 & 50.09 & 49.93 & 50.02 & 50.15 & 50.06 & 0.9947 & 0.8257 \\
+\texttt{restart\_acoustic} & within & 50.00 & 50.16 & 49.95 & 49.99 & 49.98 & 50.00 & 0.9953 & 0.8095 \\
+\texttt{restart\_jitter} & within & 49.84 & 49.91 & 50.05 & 49.94 & 50.16 & 49.85 & 0.9939 & 0.8237 \\
+\midrule
+\multicolumn{10}{l}{\textit{Extraction Comparison: Sign-Comparison (\texttt{compare}) Mode}} \\
+\midrule
+\texttt{visual\_lamp\_roi\_compare\_run1} & within & 50.30 & 66.17 & 66.42 & 66.47 & 66.55 & 66.52 & 0.5875 & 0.1282 \\
+\texttt{visual\_lamp\_roi\_compare\_run1$\rightarrow$visual\_lamp\_roi\_compare\_run2} & cross & 49.41 & 62.89 & 62.77 & 62.89 & 62.86 & 62.83 & 0.6684 & 0.2992 \\
+\texttt{acoustic\_compare\_run1} & within & 50.89 & 76.72 & 78.98 & 81.92 & 81.98 & 82.21 & 0.2826 & 0.2337 \\
+\texttt{acoustic\_compare\_run1$\rightarrow$acoustic\_compare\_run2} & cross & 50.92 & 76.29 & 78.55 & 81.59 & 81.68 & 81.90 & 0.2881 & 0.2338 \\
+\texttt{jitter\_performance\_compare\_run1} & within & 50.27 & 79.84 & 79.84 & 79.84 & 79.84 & 79.84 & 0.3249 & 0.2608 \\
+\texttt{jitter\_performance\_compare\_run1$\rightarrow$jitter\_performance\_compare\_run2} & cross & 50.33 & 73.75 & 73.75 & 73.75 & 73.75 & 73.75 & 0.4392 & 0.2769 \\
+\midrule
+\multicolumn{10}{l}{\textit{Lava Lamp Switched OFF (Note: $\approx 89\%$ zeros; see Majority column)}} \\
+\midrule
+\texttt{visual\_lampoff\_full\_run1} & within & 88.66 & 88.66 & 88.66 & 88.66 & 88.66 & 88.66 & 0.1736 & 0.0964 \\
+\texttt{visual\_lampoff\_full\_run1$\rightarrow$visual\_lampoff\_full\_run2} & cross & 88.54 & 88.54 & 88.54 & 88.54 & 88.54 & 88.54 & 0.1756 & 0.0972 \\
+\texttt{visual\_lampoff\_roi\_run1} & within & 89.54 & 89.54 & 89.42 & 89.52 & 89.54 & 89.54 & 0.1594 & 0.0764 \\
+\texttt{visual\_lampoff\_roi\_run1$\rightarrow$visual\_lampoff\_roi\_run2} & cross & 89.62 & 89.62 & 89.53 & 89.59 & 89.62 & 89.62 & 0.1582 & 0.0797 \\
+\midrule
+\multicolumn{10}{l}{\textit{Environmental, Governor \& CPU-Contention Stress Runs}} \\
+\midrule
+\texttt{acoustic\_noisy\_lsb\_run1} & within & 49.91 & 50.20 & 50.24 & 49.95 & 50.01 & 49.92 & 0.9932 & 0.8355 \\
+\texttt{acoustic\_noisy\_lsb\_run1$\rightarrow$acoustic\_noisy\_lsb\_run2} & cross & 49.94 & 50.02 & 49.95 & 50.05 & 49.99 & 49.95 & 0.9982 & 0.8164 \\
+\texttt{jitter\_ondemand\_lsb\_run3} & within & 50.15 & 49.82 & 50.18 & 50.13 & 50.18 & 49.97 & 0.9947 & 0.5301 \\
+\texttt{jitter\_performance\_load\_lsb\_run1} & within & 50.05 & 50.20 & 49.99 & 50.08 & 50.11 & 50.01 & 0.9941 & 0.4855 \\
+\texttt{jitter\_performance\_load\_lsb\_run1$\rightarrow$jitter\_performance\_load\_lsb\_run2} & cross & 49.91 & 49.96 & 50.04 & 50.05 & 50.06 & 50.01 & 0.9960 & 0.6434 \\
+\midrule
+\multicolumn{10}{l}{\textit{Faulty Development Settings (Rejected)}} \\
+\midrule
+\texttt{nowb255\_test} & within & 52.83 & 52.83 & 52.53 & 52.56 & 52.76 & 52.75 & 0.9206 & 0.0485 \\
+\texttt{flicker\_visual\_lamp\_roi\_run1} & within & 57.83 & 58.02 & 58.21 & 58.02 & 58.14 & 58.17 & 0.7807 & -- \\
+\texttt{flicker\_visual\_lamp\_roi\_run1$\rightarrow$flicker\_visual\_lamp\_roi\_run2} & cross & 51.47 & 52.13 & 51.68 & 51.69 & 51.81 & 51.83 & 0.9397 & -- \\
+\texttt{stuck\_visual\_lamp\_roi\_run1} & within & 55.03 & 54.94 & 54.88 & 54.74 & 54.82 & 54.67 & 0.8618 & -- \\
+\texttt{stuck\_visual\_lamp\_roi\_run1$\rightarrow$stuck\_visual\_lamp\_roi\_run2} & cross & 60.55 & 60.50 & 60.58 & 60.34 & 60.17 & 60.13 & 0.7232 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,38 @@
+pi@raspberrypi:~/trng_final $ ea_non_iid -v data/visual_lampoff_roi_run1.bin 1
+Opening file: 'data/visual_lampoff_roi_run1.bin' (SHA-256 hash ba71cdb471e63e648f0b2f1bb87588dea2963a25187a3fedbd79b7dba6759d26)
+Loaded 569660 samples of 2 distinct 1-bit-wide symbols
+
+*** Warning: data contains less than 1000000 samples ***
+
+
+Running non-IID tests...
+
+Running Most Common Value Estimate...
+Literal MCV Estimate: mode = 509699, p-hat = 0.89474247796931505, p_u = 0.89578981195580665
+	Most Common Value Estimate = 0.158768 / 1 bit(s)
+
+Running Entropic Statistic Estimates (bit strings only)...
+Literal Collision Estimate: X-bar = 2.1521417183615799, sigma-hat = 0.35915888299229887, p = 0.91812465566280421
+	Collision Test Estimate = 0.123238 / 1 bit(s)
+Literal Markov Estimate: P_0 = 0.89474247796931505, P_1 = 0.10525752203068495, P_0,0 = 0.91197925045811445, P_0,1 = 0.088020749541885546, P_1,0 = 0.74821967612281315, P_1,1 = 0.25178032387718685, p_max = 7.4094783066217584e-06
+	Markov Test Estimate = 0.133142 / 1 bit(s)
+Literal Compression Estimate: X-bar = 2.3065065415376576, sigma-hat = 1.6560871557061632, p = 0.70562585730447092
+	Compression Test Estimate = 0.083837 / 1 bit(s)
+
+Running Tuple Estimates...
+Literal t-Tuple Estimate: t = 173, p-hat_max = 0.9476799814622118468258, p_u = 0.9484399128731986371269
+Literal LRS Estimate: u = 174, v = 216, p-hat = 0.89912513761512641, p_u = 0.90015294360777339
+	T-Tuple Test Estimate = 0.076372 / 1 bit(s)
+	LRS Test Estimate = 0.151758 / 1 bit(s)
+
+Running Predictor Estimates...
+Literal MultiMCW Prediction Estimate: N = 569597, Pglobal' = 0.89578876654543371 (C = 509642) Plocal = 0.92625085527140671 (r = 199)
+	Multi Most Common in Window (MultiMCW) Prediction Test Estimate = 0.110525 / 1 bit(s)
+Literal Lag Prediction Estimate: N = 569659, Pglobal' = 0.84372794701627107 (C = 479929) Plocal = 0.92586779740836245 (r = 198)
+	Lag Prediction Test Estimate = 0.111122 / 1 bit(s)
+Literal MultiMMC Prediction Estimate: N = 569658, Pglobal' = 0.8957842026703563 (C = 509694) Plocal = 0.92625032308209898 (r = 199)
+	Multi Markov Model with Counting (MultiMMC) Prediction Test Estimate = 0.110526 / 1 bit(s)
+Literal LZ78Y Prediction Estimate: N = 569643, Pglobal' = 0.89579019570458074 (C = 509684) Plocal = 0.92625045394298233 (r = 199)
+	LZ78Y Prediction Test Estimate = 0.110526 / 1 bit(s)
+
+H_original: 0.076372
