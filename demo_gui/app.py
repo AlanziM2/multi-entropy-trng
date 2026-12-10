@@ -854,36 +854,62 @@ def run_live_ml_pi5(bits, progress_cb=None):
     if progress_cb:
         progress_cb(1.0, "Live ML complete")
 
+    # Number of test predictions each model was scored on (they differ slightly by context length)
+    n_maj = max(1, n_te)
+    n_cnt = max(1, int(y_te.size))
+    n_ctx = max(1, int(y_te_f.size))
     models = [
-        {"name": "Majority", "acc": round(acc_maj * 100, 2),
+        {"name": "Majority", "acc": round(acc_maj * 100, 2), "n": n_maj,
          "h_model": round(-math.log2(max(acc_maj, 0.5)), 4)},
-        {"name": f"Counting-Table (k={best_k})", "acc": round(acc_count * 100, 2),
+        {"name": f"Counting-Table (k={best_k})", "acc": round(acc_count * 100, 2), "n": n_cnt,
          "h_model": round(-math.log2(max(acc_count, 0.5)), 4)},
-        {"name": "Linear-32", "acc": round(acc_lin * 100, 2),
+        {"name": "Linear-32", "acc": round(acc_lin * 100, 2), "n": n_ctx,
          "h_model": round(-math.log2(max(acc_lin, 0.5)), 4)},
-        {"name": "Neural MLP-32", "acc": round(acc_mlp * 100, 2),
+        {"name": "Neural MLP-32", "acc": round(acc_mlp * 100, 2), "n": n_ctx,
          "h_model": round(-math.log2(max(acc_mlp, 0.5)), 4)},
     ]
     best_acc = max(m["acc"] for m in models)
     min_h_model = min(m["h_model"] for m in models)
     maj_pct = round(acc_maj * 100, 2)
-    # Compare against max(50%, majority) so a 48.8% test-split flip never false-flags a fair 50/50 stream
-    baseline_acc = max(50.0, maj_pct)
-    # Bonferroni-adjusted 99.5% CI half-width across 4 predictors (z = 3.29)
-    n_eval = max(1, min(n_te, max_te))
-    ci_half = 3.29 * math.sqrt(0.25 / n_eval) * 100.0
-    beat_maj = (best_acc - baseline_acc) > max(1.5, ci_half)
-    predictable = bool(beat_maj or best_acc >= 54.0)
+
+    # Verdict: one-sided z-tests at a family-wise false-alarm rate of 0.1%, split (Bonferroni)
+    # over 4 tests: (a) bias, majority guess vs 50%; (b) each of the 3 learned predictors vs the
+    # better of 50% and the majority guess. A truly random stream is flagged at most ~0.1% of
+    # the time at ANY sample size, while real patterns (bias, compare mode, stuck pixels,
+    # dead source) give z-scores far above the cut-off. No fixed accuracy threshold is used,
+    # because a fixed threshold false-alarms on short captures.
+    z_crit = 3.48                      # one-sided, alpha = 0.001 / 4
+    se = lambda n: math.sqrt(0.25 / n)  # standard error of an accuracy near 50%
+    baseline = max(0.5, acc_maj)
+    z_bias = (acc_maj - 0.5) / se(n_maj)
+    for m, acc in zip(models[1:], (acc_count, acc_lin, acc_mlp)):
+        m["z"] = round((acc - baseline) / se(m["n"]), 2)
+    models[0]["z"] = round(z_bias, 2)
+    biased = z_bias > z_crit
+    beat_maj = any(m["z"] > z_crit for m in models[1:])
+    predictable = bool(biased or beat_maj)
+    noise_band = z_crit * se(n_ctx) * 100.0   # accuracy a model must exceed the baseline by
+
+    if biased and not beat_maj:
+        verdict = "biased"          # predictable only through an uneven share of 0s and 1s
+    elif predictable:
+        verdict = "pattern"         # a predictor learned structure beyond the bias
+    else:
+        verdict = "random"
 
     return {
         "models": models,
         "best_acc": best_acc,
         "majority_acc": maj_pct,
-        "baseline_acc": round(baseline_acc, 2),
+        "baseline_acc": round(baseline * 100, 2),
         "min_h_model": min_h_model,
-        "ci_99_half": round(ci_half, 2),
+        "ci_99_half": round(noise_band, 2),
+        "noise_band": round(noise_band, 2),
+        "z_crit": z_crit,
         "beat_majority": beat_maj,
+        "biased": biased,
         "predictable": predictable,
+        "verdict": verdict,
         "train_bits": split,
         "test_bits": n_te,
         "seconds": round(time.perf_counter() - t0, 2),
@@ -1145,33 +1171,33 @@ EA_NON_IID_BIN = find_ea_non_iid()
 
 SOURCE_PRESETS = {
     "visual": [
-        {"id": "final", "label": "Final Rig (ROI + Color + High<240 + LSB)",
+        {"id": "final", "expect": "random", "label": "Final Rig (ROI + Color + High<240 + LSB)",
          "overrides": {"color": True, "use_roi": True, "high": 240, "method": "lsb"}},
-        {"id": "compare", "label": "Weak: Sign-Compare (compare)",
+        {"id": "compare", "expect": "pattern", "label": "Weak: Sign-Compare (compare)",
          "overrides": {"color": True, "use_roi": True, "high": 240, "method": "compare"}},
-        {"id": "high255", "label": "Fault: Near-Saturation (High<255)",
+        {"id": "high255", "expect": "pattern", "label": "Fault: Near-Saturation (High<255)",
          "overrides": {"color": True, "use_roi": True, "high": 255, "method": "lsb"}},
-        {"id": "full", "label": "Full Frame (Color + High<240 + LSB)",
+        {"id": "full", "expect": "random", "label": "Full Frame (Color + High<240 + LSB)",
          "overrides": {"color": True, "use_roi": False, "high": 240, "method": "lsb"}},
-        {"id": "gray", "label": "Legacy Grayscale (High<255 + Full)",
+        {"id": "gray", "expect": "pattern", "label": "Legacy Grayscale (High<255 + Full)",
          "overrides": {"color": False, "use_roi": False, "high": 255, "method": "lsb"}},
-        {"id": "dead", "label": "Fault: Dead Source (All Zeros)",
+        {"id": "dead", "expect": "pattern", "label": "Fault: Dead Source (All Zeros)",
          "overrides": {"dead": True}},
     ],
     "acoustic": [
-        {"id": "final", "label": "Final (48 kHz 16-bit LSB)",
+        {"id": "final", "expect": "random", "label": "Final (48 kHz 16-bit LSB)",
          "overrides": {"method": "lsb"}},
-        {"id": "compare", "label": "Weak: Sign-Compare (compare)",
+        {"id": "compare", "expect": "pattern", "label": "Weak: Sign-Compare (compare)",
          "overrides": {"method": "compare"}},
-        {"id": "dead", "label": "Fault: Dead Source (All Zeros)",
+        {"id": "dead", "expect": "pattern", "label": "Fault: Dead Source (All Zeros)",
          "overrides": {"dead": True}},
     ],
     "jitter": [
-        {"id": "final", "label": "Final (54 MHz Ticks LSB)",
+        {"id": "final", "expect": "random", "label": "Final (54 MHz Ticks LSB)",
          "overrides": {"method": "lsb"}},
-        {"id": "compare", "label": "Weak: Sign-Compare (compare)",
+        {"id": "compare", "expect": "pattern", "label": "Weak: Sign-Compare (compare)",
          "overrides": {"method": "compare"}},
-        {"id": "dead", "label": "Fault: Dead Source (All Zeros)",
+        {"id": "dead", "expect": "pattern", "label": "Fault: Dead Source (All Zeros)",
          "overrides": {"dead": True}},
     ],
 }
@@ -1197,12 +1223,16 @@ def capture_one(name, n_samples, overrides=None, progress_cb=None):
             bits = np.zeros(0, dtype=np.uint8)
             info = {"error": str(e)}
     summary = {**health_summary(name, bits), **info, "seconds": round(time.perf_counter() - t0, 3)}
+    if name == "visual":
+        summary["is_pi_camera"] = camera.current == "pi"
     return bits, summary
 
 
 @app.get("/")
 def index():
-    return send_from_directory(HERE, "index.html")
+    resp = send_from_directory(HERE, "index.html")
+    resp.headers["Cache-Control"] = "no-store"   # always serve the latest page after edits
+    return resp
 
 
 @app.get("/video")
@@ -1221,9 +1251,10 @@ def video():
                 vis = cv2.cvtColor(cv2.cvtColor(vis, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
             if camera.show_roi_overlay and camera.use_roi:
                 rx, ry, rw, rh = camera.roi
-                cv2.rectangle(vis, (rx, ry), (rx + rw - 1, ry + rh - 1), (0, 212, 255), 2)
-                cv2.putText(vis, f"ROI {rw}x{rh} | H<{camera.high}", (rx + 6, max(18, ry + 20)),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 212, 255), 1, cv2.LINE_AA)
+                accent = (240, 143, 91)   # BGR of the UI accent colour (#5b8ff0)
+                cv2.rectangle(vis, (rx, ry), (rx + rw - 1, ry + rh - 1), accent, 2)
+                cv2.putText(vis, f"ROI {rw}x{rh}", (rx + 6, max(18, ry + 20)),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, accent, 1, cv2.LINE_AA)
             ok, jpg = cv2.imencode(".jpg", vis, [cv2.IMWRITE_JPEG_QUALITY, 78])
             if ok:
                 yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg.tobytes() + b"\r\n"
@@ -1555,7 +1586,7 @@ def api_decrypt():
         return jsonify(ok=True, text=pt.decode("utf-8", errors="replace"), cipher=which)
     except InvalidTag:
         return jsonify(ok=False, rejected=True,
-                       reason="AEAD authentication tag mismatch (InvalidTag) — key, nonce, ciphertext, or header was altered!")
+                       reason="InvalidTag: the key, nonce, ciphertext or associated data no longer matches what was encrypted.")
     except Exception as e:
         return jsonify(ok=False, rejected=True, reason=str(e))
 

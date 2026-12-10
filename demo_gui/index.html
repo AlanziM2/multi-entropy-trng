@@ -6,344 +6,399 @@
 <title>Multi-Entropy TRNG — Demo Day</title>
 <style>
   :root {
-    --bg: #090d16;
-    --bg2: #0f1624;
-    --card: #131c2e;
-    --card2: #182338;
-    --line: #23324d;
-    --line2: #2f4368;
-    --fg: #edf2fb;
-    --muted: #8ea0be;
-    --cyan: #22d3ee;
-    --cyan-soft: rgba(34, 211, 238, 0.14);
-    --green: #10b981;
-    --green-soft: rgba(16, 185, 129, 0.15);
-    --amber: #f59e0b;
-    --amber-soft: rgba(245, 158, 11, 0.15);
-    --red: #f43f5e;
-    --red-soft: rgba(244, 63, 94, 0.15);
-    --violet: #a78bfa;
-    --violet-soft: rgba(167, 139, 250, 0.14);
-    --radius: 12px;
+    /* Neutral surfaces */
+    --bg: #0d0f14;
+    --bg2: #0f1218;
+    --card: #14171e;
+    --card2: #1a1e27;
+    --line: #242936;
+    --line2: #313849;
+    --fg: #e6e8ee;
+    --fg2: #b4bac8;
+    --muted: #7d8598;
+    /* One accent, used for actions and focus only */
+    --accent: #5b8ff0;
+    --accent-hover: #6d9cf3;
+    --accent-soft: rgba(91, 143, 240, 0.12);
+    --accent-line: rgba(91, 143, 240, 0.45);
+    /* Status colours, used only to mean status */
+    --ok: #3fb68b;      --ok-soft: rgba(63, 182, 139, 0.11);   --ok-text: #7fd6b2;
+    --warn: #d9a441;    --warn-soft: rgba(217, 164, 65, 0.12); --warn-text: #e8c27a;
+    --bad: #e5625e;     --bad-soft: rgba(229, 98, 94, 0.11);   --bad-text: #f09a97;
+    /* Older names kept so existing inline styles and scripts map onto the new palette */
+    --cyan: var(--accent); --cyan-soft: var(--accent-soft);
+    --green: var(--ok); --green-soft: var(--ok-soft);
+    --amber: var(--warn); --amber-soft: var(--warn-soft);
+    --red: var(--bad); --red-soft: var(--bad-soft);
+    --violet: var(--fg2); --violet-soft: rgba(180, 186, 200, 0.10);
+    --radius: 10px;
+    --radius-sm: 7px;
   }
   * { box-sizing: border-box; }
+  html { color-scheme: dark; }
   body {
     margin: 0;
-    background: radial-gradient(circle at 12% 0%, #14223b 0%, var(--bg) 45%);
+    background: var(--bg);
     color: var(--fg);
-    font: 14px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 14px/1.5 "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
     min-height: 100vh;
   }
-  code, .mono { font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, monospace; }
+  code, .mono { font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, Consolas, monospace; font-size: 0.94em; }
+  b, strong { font-weight: 600; }
 
-  /* Header & Tabs */
+  /* Icons (inline SVG sprite) */
+  .i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none;
+       stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+  .i-sm { width: 14px; height: 14px; }
+  .i-lg { width: 18px; height: 18px; }
+
+  /* Header and tabs */
   header {
     position: sticky; top: 0; z-index: 40;
-    backdrop-filter: blur(14px);
-    background: rgba(9, 13, 22, 0.82);
+    background: rgba(13, 15, 20, 0.92);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
-  .head-inner {
-    max-width: 1360px; margin: 0 auto; padding: 14px 20px 0;
-  }
-  .top-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; }
+  .head-inner { max-width: 1360px; margin: 0 auto; padding: 14px 24px 0; }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .orb {
-    width: 34px; height: 34px; border-radius: 10px;
-    background: linear-gradient(135deg, var(--cyan), var(--violet));
-    display: grid; place-items: center; font-weight: 800; color: #08101c; font-size: 13px;
-    box-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
+    width: 34px; height: 34px; border-radius: 9px; flex: none;
+    background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent);
+    display: grid; place-items: center;
   }
-  h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .orb .i { width: 19px; height: 19px; }
+  h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
   .sub { margin: 1px 0 0; font-size: 12.5px; color: var(--muted); }
-  .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .pill {
-    font-size: 11.5px; padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; padding: 4px 10px; border-radius: 6px;
     background: var(--card); border: 1px solid var(--line); color: var(--muted);
-    display: inline-flex; align-items: center; gap: 6px;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   }
   .pill b { color: var(--fg); font-weight: 600; }
-  .pill.ok { border-color: rgba(16,185,129,.45); color: #6ee7b7; background: var(--green-soft); }
-  .pill.warn { border-color: rgba(245,158,11,.45); color: #fcd34d; background: var(--amber-soft); }
-  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: blink 2s infinite; }
-  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .pill.ok .dot { background: var(--ok); }
+  .pill.warn .dot { background: var(--warn); }
+  .pill.ok, .pill.warn { color: var(--muted); }
 
-  .tabs { display: flex; gap: 4px; margin-top: 12px; overflow-x: auto; }
+  .tabs { display: flex; gap: 2px; margin-top: 12px; overflow-x: auto; }
   .tab {
-    background: transparent; border: none; color: var(--muted);
-    padding: 10px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer;
-    border-bottom: 2px solid transparent; transition: color .2s, border-color .2s, background .2s;
-    border-radius: 8px 8px 0 0; white-space: nowrap;
+    background: transparent; border: none; border-radius: 0; color: var(--muted);
+    padding: 10px 14px 11px; font-size: 13.5px; font-weight: 550; cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap; gap: 8px;
+    transition: color .15s, border-color .15s;
   }
-  .tab:hover { color: var(--fg); background: rgba(255,255,255,0.03); }
-  .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(34,211,238,0.07); }
+  .tab:hover { color: var(--fg); }
+  .tab.active { color: var(--fg); border-bottom-color: var(--accent); }
+  .tab .tab-n {
+    display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px;
+    font-size: 11px; font-weight: 600; background: var(--card2); color: var(--muted);
+  }
+  .tab.active .tab-n { background: var(--accent-soft); color: var(--accent); }
 
-  main { max-width: 1360px; margin: 0 auto; padding: 20px 20px 64px; }
-  .view-pane { display: none; animation: fadeSlide .32s cubic-bezier(.22,1,.36,1); }
-  .view-pane.active { display: block; }
-  @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  main { max-width: 1360px; margin: 0 auto; padding: 22px 24px 64px; }
+  .view-pane { display: none; }
+  .view-pane.active { display: block; animation: fadeIn .2s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-  /* Common Components */
+  /* Layout */
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  @media (max-width: 980px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1000px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
 
+  /* Cards */
   .card {
-    background: linear-gradient(180deg, var(--card) 0%, #101829 100%);
-    border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
-    transition: border-color .3s, box-shadow .3s, transform .2s;
-    position: relative;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px 18px; position: relative; transition: border-color .2s;
   }
-  .card.busy { border-color: var(--cyan); box-shadow: 0 0 26px rgba(34,211,238,0.18); }
-  .card.pass { border-color: rgba(16,185,129,0.55); }
-  .card.fail { border-color: rgba(244,63,94,0.65); }
+  .card.busy { border-color: var(--accent-line); }
+  .card.pass { border-color: rgba(63, 182, 139, 0.40); }
+  .card.fail { border-color: rgba(229, 98, 94, 0.45); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+  .card-title {
+    margin: 0; font-size: 14px; font-weight: 600; color: var(--fg); letter-spacing: 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .i { color: var(--muted); }
 
-  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
-  .card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); margin: 0; }
+  /* Badges: small, quiet, status-coloured */
   .badge {
-    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-    letter-spacing: 0.05em; text-transform: uppercase;
-    background: var(--card2); color: var(--muted); border: 1px solid var(--line2);
+    font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 5px; white-space: nowrap;
+    background: var(--card2); color: var(--fg2); border: 1px solid var(--line2);
+    display: inline-flex; align-items: center; gap: 5px;
   }
-  .badge.pass { background: var(--green-soft); color: #6ee7b7; border-color: rgba(16,185,129,.5); }
-  .badge.fail { background: var(--red-soft); color: #fda4af; border-color: rgba(244,63,94,.5); }
-  .badge.busy { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(34,211,238,.5); }
+  .badge.pass { background: var(--ok-soft); color: var(--ok-text); border-color: rgba(63, 182, 139, 0.35); }
+  .badge.fail { background: var(--bad-soft); color: var(--bad-text); border-color: rgba(229, 98, 94, 0.38); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn-text); border-color: rgba(217, 164, 65, 0.38); }
+  .badge.info { background: var(--accent-soft); color: #a9c4f7; border-color: var(--accent-line); }
+  .badge.busy { background: var(--accent-soft); color: #a9c4f7; border-color: var(--accent-line); }
+  .badge.busy::before {
+    content: ""; width: 9px; height: 9px; border-radius: 50%;
+    border: 1.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite;
+  }
 
+  /* Media */
   .media-box {
-    position: relative; height: 185px; border-radius: 8px; overflow: hidden;
-    background: #070b13; border: 1px solid var(--line);
+    position: relative; height: 188px; border-radius: var(--radius-sm); overflow: hidden;
+    background: #0a0c10; border: 1px solid var(--line);
   }
   .media-box img, .media-box canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
   .media-box .empty {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    text-align: center; padding: 14px; color: var(--muted); font-size: 13px; background: rgba(7,11,19,0.88);
+    text-align: center; padding: 14px; color: var(--muted); font-size: 13px; background: rgba(10, 12, 16, 0.88);
   }
+  .media-box .empty[hidden] { display: none; }
   .scan-line {
-    position: absolute; left: 0; right: 0; top: 0; height: 3px;
-    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
-    box-shadow: 0 0 14px var(--cyan); opacity: 0; pointer-events: none;
+    position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: var(--accent); opacity: 0; pointer-events: none; transform-origin: left;
   }
-  .card.busy .scan-line { opacity: 1; animation: scan 1.15s ease-in-out infinite; }
-  @keyframes scan { 0% { transform: translateY(0); } 50% { transform: translateY(182px); } 100% { transform: translateY(0); } }
+  .card.busy .scan-line { opacity: 1; animation: progressSweep 1.2s ease-in-out infinite; }
+  @keyframes progressSweep { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0; } }
 
-  label { display: block; font-size: 11.5px; color: var(--muted); margin-top: 10px; font-weight: 500; }
+  /* Forms */
+  label { display: block; font-size: 12px; color: var(--muted); margin-top: 12px; font-weight: 500; }
   select, input[type=number], input[type=text], textarea {
-    width: 100%; margin-top: 4px; padding: 8px 10px;
+    width: 100%; margin-top: 5px; padding: 8px 10px;
     background: var(--bg2); color: var(--fg);
-    border: 1px solid var(--line2); border-radius: 7px; outline: none;
-    font: inherit; transition: border-color .2s, box-shadow .2s;
+    border: 1px solid var(--line2); border-radius: var(--radius-sm); outline: none;
+    font: inherit; font-size: 13.5px; transition: border-color .15s, box-shadow .15s;
   }
-  select:focus, input:focus, textarea:focus {
-    border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,211,238,0.14);
-  }
-  textarea { resize: vertical; min-height: 76px; }
+  select:hover, input:hover, textarea:hover { border-color: #3d4558; }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-
+  /* Buttons */
   button {
-    font: inherit; font-weight: 600; padding: 9px 15px; border-radius: 8px; cursor: pointer;
-    border: 1px solid transparent; transition: transform .1s, opacity .2s, box-shadow .2s, background .2s;
+    font: inherit; font-size: 13.5px; font-weight: 550; padding: 8px 14px; border-radius: var(--radius-sm);
+    cursor: pointer; border: 1px solid transparent; line-height: 1.3;
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background .15s, border-color .15s, color .15s, opacity .15s;
   }
-  button:active { transform: scale(0.97); }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
-  .btn-primary {
-    background: linear-gradient(135deg, #06b6d4, #22d3ee); color: #04131c;
-    box-shadow: 0 4px 16px rgba(34,211,238,0.22);
-  }
-  .btn-primary:hover:not(:disabled) { box-shadow: 0 6px 22px rgba(34,211,238,0.36); }
-  .btn-violet {
-    background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff;
-    box-shadow: 0 4px 16px rgba(139,92,246,0.25);
-  }
-  .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #031911; }
-  .btn-danger { background: var(--red-soft); color: #fda4af; border-color: rgba(244,63,94,0.45); }
-  .btn-danger:hover:not(:disabled) { background: rgba(244,63,94,0.25); }
-  .btn-ghost { background: var(--card2); color: var(--fg); border-color: var(--line2); }
-  .btn-ghost:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
-  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 6px; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary, .btn-emerald { background: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled), .btn-emerald:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-ghost, .btn-violet { background: var(--card2); color: var(--fg); border-color: var(--line2); }
+  .btn-ghost:hover:not(:disabled), .btn-violet:hover:not(:disabled) { border-color: #48516a; background: #20252f; }
+  .btn-danger { background: transparent; color: var(--bad-text); border-color: rgba(229, 98, 94, 0.40); }
+  .btn-danger:hover:not(:disabled) { background: var(--bad-soft); }
+  .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+  .btn-lg { padding: 10px 20px; font-size: 14.5px; }
+  .rowbtn { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
 
-  .rowbtn { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
-
-  /* Source metrics & mini bitstrip */
-  .metrics { margin-top: 10px; font-size: 12.5px; }
+  /* Source metrics and bit strip */
+  .metrics { margin-top: 12px; font-size: 12.5px; }
   .m-row {
-    display: flex; justify-content: space-between; padding: 4px 0;
-    border-bottom: 1px dashed rgba(47,67,104,0.6);
-    opacity: 0; transform: translateY(5px); transition: opacity .3s, transform .3s;
+    display: flex; justify-content: space-between; gap: 12px; padding: 5px 0;
+    border-bottom: 1px solid var(--line);
+    opacity: 0; transition: opacity .25s;
   }
-  .m-row.in { opacity: 1; transform: none; }
+  .m-row.in { opacity: 1; }
   .m-row span:first-child { color: var(--muted); }
+  .m-row b { font-weight: 550; text-align: right; font-variant-numeric: tabular-nums; }
   .bitstrip {
     display: grid; grid-template-columns: repeat(64, 1fr); gap: 1px;
-    margin-top: 8px; height: 14px; border-radius: 4px; overflow: hidden;
-    background: #070b13; padding: 2px; border: 1px solid var(--line);
+    margin-top: 10px; height: 12px; border-radius: 3px; overflow: hidden;
+    background: #0a0c10; padding: 2px; border: 1px solid var(--line);
   }
-  .bitstrip i { display: block; border-radius: 1px; }
-  .bitstrip i.b1 { background: var(--cyan); }
-  .bitstrip i.b0 { background: #1c2942; }
-  .note { color: var(--muted); font-size: 11.5px; margin-top: 6px; }
+  .bitstrip i { display: block; }
+  .bitstrip i.b1 { background: var(--fg2); }
+  .bitstrip i.b0 { background: #232836; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 8px; line-height: 1.5; }
+  .t-ok { color: var(--ok-text); }
+  .t-bad { color: var(--bad-text); }
+  .t-warn { color: var(--warn-text); }
+  .t-info { color: #a9c4f7; }
 
-  /* Details toggle */
-  details { margin-top: 8px; border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; background: rgba(9,13,22,0.45); }
-  summary { cursor: pointer; font-size: 12px; color: var(--muted); user-select: none; }
+  details { margin-top: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--bg2); }
+  summary { cursor: pointer; font-size: 12.5px; color: var(--fg2); user-select: none; }
   summary:hover { color: var(--fg); }
 
-  /* Pipeline progress stepper */
+  /* Pipeline stepper */
   .pipeline-bar {
-    margin: 20px 0; padding: 16px 18px;
+    margin: 16px 0; padding: 16px 18px;
     background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   }
-  .track { height: 4px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
-  .track i {
-    display: block; height: 100%; width: 0%;
-    background: linear-gradient(90deg, var(--cyan), var(--violet), var(--green));
-    transition: width .55s cubic-bezier(.22,1,.36,1);
-  }
-  .steps { display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; padding: 0; margin: 0; gap: 6px; font-size: 12px; }
-  .steps li {
-    color: var(--muted); display: flex; align-items: center; gap: 7px; font-weight: 600; transition: color .25s;
-  }
+  .track { height: 3px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .track i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .5s ease; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; padding: 0; margin: 0; gap: 8px; font-size: 12.5px; }
+  .steps li { color: var(--muted); display: flex; align-items: center; gap: 8px; font-weight: 500; }
   .steps li::before {
-    content: ""; width: 10px; height: 10px; border-radius: 50%; flex: none;
-    border: 2px solid var(--line2); background: var(--bg); transition: all .3s;
+    content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none;
+    border: 1.5px solid var(--line2); background: transparent;
   }
-  .steps li.on { color: var(--cyan); }
-  .steps li.on::before { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: pulse 1s infinite; }
-  .steps li.done { color: #6ee7b7; }
-  .steps li.done::before { border-color: var(--green); background: var(--green); }
-  .steps li.fail { color: #fda4af; }
-  .steps li.fail::before { border-color: var(--red); background: var(--red); }
-  @keyframes pulse { 50% { transform: scale(1.35); } }
+  .steps li.on { color: var(--fg); }
+  .steps li.on::before { border-color: var(--accent); background: var(--accent); }
+  .steps li.done { color: var(--fg2); }
+  .steps li.done::before { border-color: var(--ok); background: var(--ok); }
+  .steps li.fail { color: var(--bad-text); }
+  .steps li.fail::before { border-color: var(--bad); background: var(--bad); }
 
-  /* Entropy Pool & Full Keys */
-  .pool-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+  /* Entropy pool and keys */
+  .pool-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 14px; }
   .slot {
-    padding: 9px 10px; border-radius: 8px; border: 1px dashed var(--line2);
-    background: var(--bg2); text-align: center; transition: all .35s;
+    padding: 9px 10px; border-radius: var(--radius-sm); border: 1px dashed var(--line2);
+    background: var(--bg2); text-align: center; transition: border-color .2s, background .2s;
   }
-  .slot.pass { border-style: solid; border-color: rgba(16,185,129,.55); background: var(--green-soft); }
-  .slot.fail { border-style: solid; border-color: rgba(244,63,94,.55); background: var(--red-soft); }
-  .slot small { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-  .slot b { font-size: 13px; }
-
+  .slot.pass { border-style: solid; border-color: rgba(63, 182, 139, 0.40); background: var(--ok-soft); }
+  .slot.fail { border-style: solid; border-color: rgba(229, 98, 94, 0.42); background: var(--bad-soft); }
+  .slot small { display: block; font-size: 11.5px; color: var(--muted); text-transform: capitalize; }
+  .slot b { font-size: 13px; display: inline-flex; align-items: center; gap: 5px; }
   .hex-field {
-    margin-top: 4px; padding: 9px 10px; border-radius: 7px;
-    background: #080d17; border: 1px solid var(--line2);
-    font-size: 12px; word-break: break-all; color: #bae6fd; line-height: 1.45;
+    margin-top: 5px; padding: 9px 11px; border-radius: var(--radius-sm);
+    background: var(--bg2); border: 1px solid var(--line);
+    font-size: 12px; word-break: break-all; color: var(--fg2); line-height: 1.5;
   }
-  .hex-field.tag { color: #fcd34d; }
-  .hex-field.seed { color: #c4b5fd; }
-  .key-block { margin-top: 10px; }
-  .key-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
-  .copy-btn { background: none; border: none; color: var(--cyan); font-size: 11px; padding: 2px 6px; cursor: pointer; }
-  .copy-btn:hover { text-decoration: underline; }
-
-  /* Meter bars */
-  .meter { height: 9px; border-radius: 99px; background: var(--bg2); border: 1px solid var(--line); overflow: hidden; margin-top: 6px; }
-  .meter > i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .7s cubic-bezier(.22,1,.36,1); background: linear-gradient(90deg, var(--cyan), var(--green)); }
-  .meter.warn > i { background: linear-gradient(90deg, var(--amber), #f97316); }
-  .meter.bad > i { background: linear-gradient(90deg, var(--red), #fb7185); }
-
-  /* Tamper / Decrypt Outcome */
-  .outcome {
-    margin-top: 14px; padding: 14px 16px; border-radius: 10px; display: none;
-    border: 1px solid var(--line); animation: fadeSlide .3s;
+  .hex-field.tag { color: var(--warn-text); }
+  .hex-field.seed { color: #a9c4f7; }
+  .key-block { margin-top: 12px; }
+  .key-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); gap: 8px; }
+  .copy-btn {
+    background: none; border: none; color: var(--muted); font-size: 12px; padding: 2px 4px; gap: 4px; font-weight: 500;
   }
-  .outcome.show { display: block; }
-  .outcome.ok { background: var(--green-soft); border-color: rgba(16,185,129,0.55); color: #d1fae5; }
-  .outcome.bad { background: var(--red-soft); border-color: rgba(244,63,94,0.65); color: #ffe4e6; animation: shake .38s ease-in-out; }
-  @keyframes shake {
-    0%,100% { transform: translateX(0); }
-    20% { transform: translateX(-7px); }
-    45% { transform: translateX(7px); }
-    70% { transform: translateX(-4px); }
-  }
-  .diff-preview { margin-top: 4px; font-size: 11.5px; word-break: break-all; color: var(--muted); }
-  .diff-preview mark { background: var(--red); color: #fff; padding: 0 2px; border-radius: 3px; font-weight: 700; }
+  .copy-btn:hover { color: var(--fg); }
 
-  /* Waiting animation overlay for Live NIST & ML */
+  /* Meter */
+  .meter { height: 6px; border-radius: 99px; background: var(--bg2); border: 1px solid var(--line); overflow: hidden; margin-top: 8px; }
+  .meter > i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); transition: width .6s ease; }
+  .meter.warn > i { background: var(--warn); }
+  .meter.bad > i { background: var(--bad); }
+
+  /* Decrypt outcome */
+  .outcome { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-sm); display: none; border: 1px solid var(--line); }
+  .outcome.show { display: block; animation: fadeIn .2s ease-out; }
+  .outcome.ok { background: var(--ok-soft); border-color: rgba(63, 182, 139, 0.40); }
+  .outcome.bad { background: var(--bad-soft); border-color: rgba(229, 98, 94, 0.45); animation: shake .32s ease-in-out; }
+  .outcome-title { font-weight: 600; font-size: 14.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .outcome.ok .outcome-title { color: var(--ok-text); }
+  .outcome.bad .outcome-title { color: var(--bad-text); }
+  .outcome-body { font-size: 13.5px; background: rgba(0, 0, 0, 0.25); padding: 10px 12px; border-radius: 6px; color: var(--fg); }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 55% { transform: translateX(5px); } 80% { transform: translateX(-2px); } }
+  .diff-preview { margin-top: 5px; font-size: 11.5px; word-break: break-all; color: var(--muted); }
+  .diff-preview mark { background: var(--bad); color: #fff; padding: 0 2px; border-radius: 3px; font-weight: 600; }
+
+  /* Waiting state for the live lab */
   .wait-box {
     display: none; flex-direction: column; align-items: center; justify-content: center;
-    padding: 34px 20px; margin-top: 16px; border-radius: var(--radius);
-    background: radial-gradient(circle at center, rgba(34,211,238,0.10), rgba(15,22,36,0.92));
-    border: 1px solid rgba(34,211,238,0.45); text-align: center;
+    padding: 30px 20px; margin-top: 16px; border-radius: var(--radius);
+    background: var(--bg2); border: 1px solid var(--line); text-align: center;
   }
-  .wait-box.show { display: flex; animation: fadeSlide .25s; }
+  .wait-box.show { display: flex; animation: fadeIn .2s; }
   .radar {
-    position: relative; width: 72px; height: 72px; margin-bottom: 14px;
-  }
-  .radar::before, .radar::after {
-    content: ""; position: absolute; inset: 0; border-radius: 50%;
-    border: 3px solid transparent; border-top-color: var(--cyan); border-right-color: var(--violet);
-    animation: spin 1.05s linear infinite;
-  }
-  .radar::after {
-    inset: 11px; border-top-color: var(--green); border-right-color: transparent;
-    animation: spin 1.6s linear infinite reverse;
+    width: 34px; height: 34px; margin-bottom: 14px; border-radius: 50%;
+    border: 3px solid var(--line2); border-top-color: var(--accent); animation: spin .9s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* Horizontal bar charts */
-  .bar-row { display: grid; grid-template-columns: 165px 1fr 68px; gap: 10px; align-items: center; margin: 7px 0; font-size: 12.5px; }
-  .bar-track { height: 14px; background: var(--bg2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); position: relative; }
-  .bar-fill { height: 100%; border-radius: 99px; transition: width .7s cubic-bezier(.22,1,.36,1); }
-  .bar-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: rgba(255,255,255,0.45); }
+  .bar-row { display: grid; grid-template-columns: 170px 1fr 64px; gap: 12px; align-items: center; margin: 8px 0; font-size: 12.5px; }
+  .bar-row > span { color: var(--fg2); }
+  .bar-track { height: 10px; background: var(--bg2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); position: relative; }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width .6s ease; position: relative; z-index: 1; }
+  .bar-fill.ok { background: var(--ok); }
+  .bar-fill.warn { background: var(--warn); }
+  .bar-fill.bad { background: var(--bad); }
+  .bar-fill.neutral { background: #8792a8; }
+  .bar-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(230, 232, 238, 0.55); z-index: 2; }
+  .bar-band { position: absolute; top: 0; bottom: 0; background: rgba(230, 232, 238, 0.10); z-index: 2; }
+  .verdict {
+    margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13px;
+    border: 1px solid var(--line); background: var(--bg2); display: flex; gap: 10px; align-items: flex-start;
+  }
+  .verdict .i { margin-top: 2px; }
+  .verdict.ok { border-color: rgba(63, 182, 139, 0.35); background: var(--ok-soft); }
+  .verdict.ok .i { color: var(--ok-text); }
+  .verdict.bad { border-color: rgba(229, 98, 94, 0.38); background: var(--bad-soft); }
+  .verdict.bad .i { color: var(--bad-text); }
+  .verdict.warn { border-color: rgba(217, 164, 65, 0.38); background: var(--warn-soft); }
+  .verdict.warn .i { color: var(--warn-text); }
+  .verdict.info { border-color: var(--accent-line); background: var(--accent-soft); }
+  .verdict.info .i { color: #a9c4f7; }
+  .verdict b { display: block; margin-bottom: 2px; }
 
-  /* Tables & Gallery */
+  /* Tables and gallery */
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
-  th, td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; }
-  th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
-  tr:hover td { background: rgba(255,255,255,0.025); }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--muted); font-weight: 550; font-size: 12px; position: sticky; top: 0; background: var(--card); }
+  tr:hover td { background: rgba(255, 255, 255, 0.02); }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; margin-top: 14px; }
-  .fig-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform .2s, border-color .2s; }
-  .fig-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; margin-top: 14px; }
+  .fig-card { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; cursor: zoom-in; transition: border-color .15s; }
+  .fig-card:hover { border-color: #48516a; }
   .fig-card img { width: 100%; display: block; background: #fff; }
-  .fig-card p { margin: 0; padding: 9px 12px; font-size: 12.5px; color: var(--fg); font-weight: 600; }
-
+  .fig-card p { margin: 0; padding: 9px 12px; font-size: 12.5px; color: var(--fg2); font-weight: 500; }
   .lightbox {
-    position: fixed; inset: 0; z-index: 100; background: rgba(4,7,14,0.92);
+    position: fixed; inset: 0; z-index: 100; background: rgba(8, 9, 12, 0.92);
     display: none; align-items: center; justify-content: center; padding: 28px; cursor: zoom-out;
   }
   .lightbox.show { display: flex; }
-  .lightbox img { max-width: 96vw; max-height: 90vh; border-radius: 10px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,0.65); }
+  .lightbox img { max-width: 96vw; max-height: 90vh; border-radius: 8px; background: #fff; }
 
   .banner-demo {
-    font-size: 12px; padding: 8px 12px; border-radius: 8px;
-    background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.35); color: #fde68a;
-    margin-bottom: 14px;
+    font-size: 12.5px; padding: 9px 12px; border-radius: var(--radius-sm);
+    background: var(--bg2); border: 1px solid var(--line); color: var(--fg2);
+    margin-bottom: 4px; display: flex; gap: 8px; align-items: flex-start;
   }
+  .banner-demo .i { color: var(--warn-text); margin-top: 1px; }
+  .seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 19 12 7 20 7 4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.75-1.4"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.4A1.8 1.8 0 0 0 6.1 21h11.8a1.8 1.8 0 0 0 1.5-2.6L14 9.5V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M19 10.5v1a7 7 0 0 1-14 0v-1"/><path d="M12 18.5V22"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8"/><path d="m16.5 6.5 3 3"/><path d="m14 9 2 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21.5c-4.5-1.6-8-4.6-8-9.5V5.8L12 2.5l8 3.3V12c0 4.9-3.5 7.9-8 9.5z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><rect x="2" y="6.5" width="20" height="11" rx="5.5"/><circle cx="16.5" cy="12" r="2.6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-4"/><path d="M13 17V8"/><path d="M18 17v-7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L5 21"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
 
 <header>
   <div class="head-inner">
     <div class="top-row">
       <div class="brand">
-        <div class="orb">TRNG</div>
+        <div class="orb"><svg class="i"><use href="#i-logo"/></svg></div>
         <div>
-          <h1>Harnessing Physical Chaos — Live Multi-Entropy TRNG</h1>
-          <p class="sub">Raspberry Pi 5 · Visual (10 ms Color ROI, High&lt;240) + Acoustic (48 kHz LSB) + CPU Jitter (54 MHz LSB) → SP 800-90B → SHA-256 Pool → HKDF → AEAD</p>
+          <h1>Harnessing Physical Chaos</h1>
+          <p class="sub">Multi-entropy true random number generator on a Raspberry Pi 5 &nbsp;·&nbsp; lava lamp, microphone and CPU jitter &nbsp;›&nbsp; health tests &nbsp;›&nbsp; SHA-256 pool &nbsp;›&nbsp; HKDF &nbsp;›&nbsp; AEAD</p>
         </div>
       </div>
       <div class="pills">
-        <span class="pill" id="pillGov"><span class="dot"></span>Gov: <b>—</b></span>
-        <span class="pill" id="pillCpu">CPU: <b>—</b></span>
-        <span class="pill" id="pillNist">NIST ea_non_iid: <b>Checking…</b></span>
-        <button class="btn-ghost btn-sm" id="btnRefreshDev">↻ Refresh Devices</button>
+        <span class="pill" id="pillGov"><span class="dot"></span>Governor <b>—</b></span>
+        <span class="pill" id="pillCpu">CPU <b>—</b></span>
+        <span class="pill" id="pillNist"><span class="dot"></span>NIST tool <b>Checking…</b></span>
+        <button class="btn-ghost btn-sm" id="btnRefreshDev"><svg class="i i-sm"><use href="#i-refresh"/></svg>Refresh devices</button>
       </div>
     </div>
     <nav class="tabs" id="navTabs">
-      <button class="tab active" data-tab="pipeline">1. Live Pipeline &amp; Encrypt</button>
-      <button class="tab" data-tab="decrypt">2. Decrypt &amp; Tamper Lab</button>
-      <button class="tab" data-tab="lab">3. Live NIST SP 800-90B &amp; ML Lab</button>
-      <button class="tab" data-tab="bench">4. Final Pi 5 &amp; 4-Tier ML Results</button>
+      <button class="tab active" data-tab="pipeline"><span class="tab-n">1</span>Pipeline &amp; encryption</button>
+      <button class="tab" data-tab="decrypt"><span class="tab-n">2</span>Decrypt &amp; tamper</button>
+      <button class="tab" data-tab="lab"><span class="tab-n">3</span>NIST &amp; ML lab</button>
+      <button class="tab" data-tab="bench"><span class="tab-n">4</span>Final results</button>
     </nav>
   </div>
 </header>
@@ -357,7 +412,7 @@
       <!-- VISUAL CARD -->
       <article class="card" id="card-visual">
         <div class="card-head">
-          <h2 class="card-title">1. Visual Entropy (Lava Lamp)</h2>
+          <h2 class="card-title"><svg class="i"><use href="#i-camera"/></svg>Visual &middot; lava lamp</h2>
           <span class="badge" id="badge-visual">Idle</span>
         </div>
         <div class="media-box">
@@ -365,16 +420,16 @@
           <div class="empty" id="camEmpty">Detecting cameras…</div>
           <div class="scan-line"></div>
         </div>
-        <label>Camera Device<select id="camSel"></select></label>
-        <label>Target / Capture Mode<select id="preset-visual"></select></label>
+        <label>Camera<select id="camSel"></select></label>
+        <label>Capture mode<select id="preset-visual"></select></label>
         <details>
-          <summary>Final Camera Controls (10 ms · Color · High&lt;240 · ROI)</summary>
+          <summary>Camera controls (10 ms exposure, color, cut-off 240, ROI)</summary>
           <div class="two">
             <label>Exposure (µs)<input id="visExp" type="number" value="10000" min="100" max="100000" step="100"></label>
             <label>Gain<input id="visGain" type="number" value="1.0" min="1.0" max="16.0" step="0.1"></label>
           </div>
           <div class="two">
-            <label>Upper Clip (&lt;High)<input id="visHigh" type="number" value="240" min="10" max="255" step="1"></label>
+            <label>Upper cut-off<input id="visHigh" type="number" value="240" min="10" max="255" step="1"></label>
             <label>Channels
               <select id="visColor"><option value="1">3-Channel Color</option><option value="0">Grayscale</option></select>
             </label>
@@ -386,13 +441,13 @@
             <label>ROI H<input id="roiH" type="number" value="440"></label>
           </div>
           <div class="rowbtn">
-            <button class="btn-ghost btn-sm" id="btnApplyCam">Apply Camera Lock</button>
+            <button class="btn-ghost btn-sm" id="btnApplyCam">Apply camera lock</button>
             <span class="note" id="camApplied"></span>
           </div>
         </details>
         <div class="rowbtn">
-          <button class="btn-primary btn-sm" onclick="runSingleSource('visual')">▶ Capture Visual</button>
-          <button class="btn-ghost btn-sm" onclick="jumpToLab('visual')">Inspect NIST + ML →</button>
+          <button class="btn-primary btn-sm" onclick="runSingleSource('visual')"><svg class="i i-sm"><use href="#i-play"/></svg>Capture</button>
+          <button class="btn-ghost btn-sm" onclick="jumpToLab('visual')">Analyze in lab<svg class="i i-sm"><use href="#i-arrow"/></svg></button>
         </div>
         <div class="metrics" id="res-visual"></div>
       </article>
@@ -400,7 +455,7 @@
       <!-- ACOUSTIC CARD -->
       <article class="card" id="card-acoustic">
         <div class="card-head">
-          <h2 class="card-title">2. Acoustic Entropy (USB Mic)</h2>
+          <h2 class="card-title"><svg class="i"><use href="#i-mic"/></svg>Acoustic &middot; USB microphone</h2>
           <span class="badge" id="badge-acoustic">Idle</span>
         </div>
         <div class="media-box">
@@ -408,11 +463,11 @@
           <div class="empty" id="micEmpty" hidden></div>
           <div class="scan-line"></div>
         </div>
-        <label>Microphone Device<select id="micSel"></select></label>
-        <label>Target / Capture Mode<select id="preset-acoustic"></select></label>
+        <label>Microphone<select id="micSel"></select></label>
+        <label>Capture mode<select id="preset-acoustic"></select></label>
         <div class="rowbtn">
-          <button class="btn-primary btn-sm" onclick="runSingleSource('acoustic')">▶ Capture Acoustic</button>
-          <button class="btn-ghost btn-sm" onclick="jumpToLab('acoustic')">Inspect NIST + ML →</button>
+          <button class="btn-primary btn-sm" onclick="runSingleSource('acoustic')"><svg class="i i-sm"><use href="#i-play"/></svg>Capture</button>
+          <button class="btn-ghost btn-sm" onclick="jumpToLab('acoustic')">Analyze in lab<svg class="i i-sm"><use href="#i-arrow"/></svg></button>
         </div>
         <div class="metrics" id="res-acoustic"></div>
       </article>
@@ -420,7 +475,7 @@
       <!-- CPU JITTER CARD -->
       <article class="card" id="card-jitter">
         <div class="card-head">
-          <h2 class="card-title">3. Computational (CPU Jitter)</h2>
+          <h2 class="card-title"><svg class="i"><use href="#i-cpu"/></svg>Computational &middot; CPU jitter</h2>
           <span class="badge" id="badge-jitter">Idle</span>
         </div>
         <div class="media-box">
@@ -428,13 +483,13 @@
           <div class="scan-line"></div>
         </div>
         <div class="two">
-          <label>Timer Freq (MHz)<input id="tick" type="number" step="any" min="0.001"></label>
-          <label>Loop Steps<input id="work" type="number" step="1" min="10"></label>
+          <label>Timer (MHz)<input id="tick" type="number" step="any" min="0.001"></label>
+          <label>Loop steps<input id="work" type="number" step="1" min="10"></label>
         </div>
-        <label>Target / Capture Mode<select id="preset-jitter"></select></label>
+        <label>Capture mode<select id="preset-jitter"></select></label>
         <div class="rowbtn">
-          <button class="btn-primary btn-sm" onclick="runSingleSource('jitter')">▶ Capture Jitter</button>
-          <button class="btn-ghost btn-sm" onclick="jumpToLab('jitter')">Inspect NIST + ML →</button>
+          <button class="btn-primary btn-sm" onclick="runSingleSource('jitter')"><svg class="i i-sm"><use href="#i-play"/></svg>Capture</button>
+          <button class="btn-ghost btn-sm" onclick="jumpToLab('jitter')">Analyze in lab<svg class="i i-sm"><use href="#i-arrow"/></svg></button>
         </div>
         <div class="metrics" id="res-jitter"></div>
       </article>
@@ -444,29 +499,29 @@
     <section class="pipeline-bar">
       <div class="track"><i id="bar"></i></div>
       <ol class="steps" id="steps">
-        <li>1. Capture Sources</li>
-        <li>2. SP 800-90B Health</li>
-        <li>3. SHA-256 Pool</li>
-        <li>4. HKDF-SHA256</li>
-        <li>5. Keys &amp; AEAD Ready</li>
+        <li>Capture sources</li>
+        <li>Health tests</li>
+        <li>SHA-256 pool</li>
+        <li>HKDF-SHA256</li>
+        <li>Keys ready</li>
       </ol>
       <div class="rowbtn" style="margin-top:14px; justify-content:space-between;">
         <div class="rowbtn" style="margin:0;">
-          <button class="btn-primary" id="btnRunAll">⚡ Run All 3 Sources &amp; Build Entropy Pool</button>
-          <button class="btn-ghost" id="btnResetPool">Reset Pool</button>
+          <button class="btn-primary" id="btnRunAll"><svg class="i"><use href="#i-play"/></svg>Run all sources &amp; build pool</button>
+          <button class="btn-ghost" id="btnResetPool"><svg class="i"><use href="#i-undo"/></svg>Reset pool</button>
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <span class="note" style="margin:0;">Quick Fault Demo:</span>
+          <span class="note" style="margin:0;">Fault demo</span>
           <select id="killSel" style="width:190px; margin:0;">
-            <option value="">All Healthy (Normal)</option>
-            <option value="visual">Kill Visual (All Zeros)</option>
-            <option value="acoustic">Kill Acoustic (All Zeros)</option>
-            <option value="jitter">Kill CPU Jitter (All Zeros)</option>
+            <option value="">All sources healthy</option>
+            <option value="visual">Kill visual (all zeros)</option>
+            <option value="acoustic">Kill acoustic (all zeros)</option>
+            <option value="jitter">Kill CPU jitter (all zeros)</option>
           </select>
         </div>
       </div>
-      <div class="note" id="pipeStatus" style="margin-top:10px; font-size:13px; color:#cbd5e1;">
-        Run sources individually (they autofill the pool below) or click <b>Run All 3 Sources</b>.
+      <div class="note" id="pipeStatus" style="margin-top:12px; font-size:13px; color:var(--fg2);">
+        Capture each source on its own, or run all three to build the pool and derive keys.
       </div>
     </section>
 
@@ -475,11 +530,11 @@
       <!-- LEFT: AUTOFILLED ENTROPY POOL + FULL KEY & NONCE -->
       <article class="card" id="poolCard">
         <div class="card-head">
-          <h2 class="card-title">SHA-256 Entropy Pool &amp; HKDF Keys (Full Demo View)</h2>
-          <span class="badge" id="badgePool">Waiting for 3 sources</span>
+          <h2 class="card-title"><svg class="i"><use href="#i-layers"/></svg>Entropy pool &amp; derived keys</h2>
+          <span class="badge" id="badgePool">Waiting for sources</span>
         </div>
         <div class="banner-demo">
-          <b>Demo Display Mode:</b> Full 256-bit keys and 96-bit nonces are shown openly so you can inspect HKDF derivation and modify bytes in the Decrypt tab.
+          <svg class="i i-sm"><use href="#i-alert"/></svg><span><b>Demo only:</b> full keys and nonces are shown so the derivation can be inspected and edited in the tamper tab. Never reuse them.</span>
         </div>
 
         <div class="pool-slots">
@@ -489,31 +544,31 @@
         </div>
 
         <div style="display:flex; justify-content:space-between; font-size:12.5px;">
-          <span style="color:var(--muted);">Credited Pre-Hash Min-Entropy → SP 800-90B Vetted SHA-256</span>
-          <b id="poolCreditText">0 bits → h_out = 0 bits</b>
+          <span style="color:var(--muted);">Credited min-entropy before hashing</span>
+          <b id="poolCreditText">0 bits</b>
         </div>
         <div class="meter" id="poolMeter"><i id="poolMeterFill"></i></div>
 
         <div class="key-block">
-          <div class="key-head"><span>SHA-256 Pool Seed (256-bit / 64 hex)</span><button class="copy-btn" onclick="copyText('valSeed')">Copy</button></div>
+          <div class="key-head"><span>Pool seed &middot; SHA-256, 256 bits</span><button class="copy-btn" onclick="copyText('valSeed')"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
           <div class="hex-field mono seed" id="valSeed">— run all 3 healthy sources to autofill —</div>
         </div>
 
         <div class="key-block">
-          <div class="key-head"><span>AES-256-GCM Key (256-bit / 64 hex) · FP: <code id="fpAes">—</code></span><button class="copy-btn" onclick="copyText('valAesKey')">Copy</button></div>
+          <div class="key-head"><span>AES-256-GCM key &middot; fingerprint <code id="fpAes">—</code></span><button class="copy-btn" onclick="copyText('valAesKey')"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
           <div class="hex-field mono" id="valAesKey">—</div>
         </div>
         <div class="key-block">
-          <div class="key-head"><span>AES-256-GCM Nonce (96-bit / 24 hex)</span><button class="copy-btn" onclick="copyText('valAesNonce')">Copy</button></div>
+          <div class="key-head"><span>AES-256-GCM nonce &middot; 96 bits</span><button class="copy-btn" onclick="copyText('valAesNonce')"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
           <div class="hex-field mono" id="valAesNonce">—</div>
         </div>
 
         <div class="key-block">
-          <div class="key-head"><span>ChaCha20-Poly1305 Key (256-bit / 64 hex) · FP: <code id="fpCha">—</code></span><button class="copy-btn" onclick="copyText('valChaKey')">Copy</button></div>
+          <div class="key-head"><span>ChaCha20-Poly1305 key &middot; fingerprint <code id="fpCha">—</code></span><button class="copy-btn" onclick="copyText('valChaKey')"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
           <div class="hex-field mono" id="valChaKey">—</div>
         </div>
         <div class="key-block">
-          <div class="key-head"><span>ChaCha20-Poly1305 Nonce (96-bit / 24 hex)</span><button class="copy-btn" onclick="copyText('valChaNonce')">Copy</button></div>
+          <div class="key-head"><span>ChaCha20-Poly1305 nonce &middot; 96 bits</span><button class="copy-btn" onclick="copyText('valChaNonce')"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
           <div class="hex-field mono" id="valChaNonce">—</div>
         </div>
       </article>
@@ -521,41 +576,41 @@
       <!-- RIGHT: LIVE ENCRYPT USING POOL KEYS -->
       <article class="card" id="encryptCard">
         <div class="card-head">
-          <h2 class="card-title">Live Symmetric Encryption (Autofilled from Pool)</h2>
-          <span class="badge" id="badgeEnc">Pool Locked</span>
+          <h2 class="card-title"><svg class="i"><use href="#i-lock"/></svg>Encryption</h2>
+          <span class="badge" id="badgeEnc">Waiting for keys</span>
         </div>
 
         <label style="margin-top:0;">Cipher
           <select id="encCipher">
-            <option value="aes">AES-256-GCM (ARMv8 Crypto Ext. — ~1,693 MB/s on Pi 5)</option>
-            <option value="chacha">ChaCha20-Poly1305 (NEON Software — ~689 MB/s on Pi 5)</option>
+            <option value="aes">AES-256-GCM (hardware AES, about 1,690 MB/s on the Pi 5)</option>
+            <option value="chacha">ChaCha20-Poly1305 (software, about 689 MB/s on the Pi 5)</option>
           </select>
         </label>
-        <label>Plaintext Message to Encrypt
+        <label>Message
           <textarea id="encText">AUK Capstone Demo Day: Encrypted with physical chaos from a lava lamp, USB mic, and Raspberry Pi 5 CPU jitter!</textarea>
         </label>
-        <label>Associated Authenticated Data (AAD Header — authenticated, not encrypted)
+        <label>Associated data (authenticated, not encrypted)
           <input id="encHeader" type="text" value="capstone-demo">
         </label>
 
         <div class="rowbtn">
-          <button class="btn-emerald" id="btnEncrypt" disabled>🔒 Encrypt with Pool Key</button>
-          <button class="btn-violet" id="btnSendDecrypt" disabled>Open in Decrypt &amp; Tamper Lab →</button>
+          <button class="btn-emerald" id="btnEncrypt" disabled><svg class="i"><use href="#i-lock"/></svg>Encrypt with pool key</button>
+          <button class="btn-violet" id="btnSendDecrypt" disabled>Open in tamper lab<svg class="i"><use href="#i-arrow"/></svg></button>
         </div>
 
         <div class="key-block" style="margin-top:14px;">
-          <div class="key-head"><span>Encrypted Ciphertext Body (hex)</span><button class="copy-btn" onclick="copyText('encCtBody')">Copy</button></div>
+          <div class="key-head"><span>Ciphertext (hex)</span><button class="copy-btn" onclick="copyText('encCtBody')"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
           <div class="hex-field mono" id="encCtBody">—</div>
         </div>
         <div class="key-block">
-          <div class="key-head"><span>16-Byte AEAD Authentication Tag (hex)</span><button class="copy-btn" onclick="copyText('encTag')">Copy</button></div>
+          <div class="key-head"><span>Authentication tag &middot; 16 bytes</span><button class="copy-btn" onclick="copyText('encTag')"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
           <div class="hex-field mono tag" id="encTag">—</div>
         </div>
         <div class="key-block">
-          <div class="key-head"><span>Active Nonce Used for This Message (24 hex)</span><button class="copy-btn" onclick="copyText('encUsedNonce')">Copy</button></div>
+          <div class="key-head"><span>Nonce used for this message</span><button class="copy-btn" onclick="copyText('encUsedNonce')"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
           <div class="hex-field mono" id="encUsedNonce">—</div>
         </div>
-        <div class="note" id="encNote">Generate or autofill all 3 healthy sources to unlock encryption.</div>
+        <div class="note" id="encNote">Capture all three sources to unlock encryption.</div>
       </article>
     </div>
   </section>
@@ -567,11 +622,11 @@
     <div class="grid-2">
       <article class="card">
         <div class="card-head">
-          <h2 class="card-title">Editable Key, Nonce &amp; Ciphertext Inputs</h2>
+          <h2 class="card-title"><svg class="i"><use href="#i-key"/></svg>Key, nonce &amp; ciphertext</h2>
           <span class="badge" id="badgeTamperState">Unmodified</span>
         </div>
         <p class="note" style="margin-top:0;">
-          Autofilled from your last encryption. Edit <b>any single character</b> of the Key, Nonce, Ciphertext, or Header — or click a tamper button below — to prove authenticated encryption immediately rejects any modification.
+          Filled in from the last encryption. Change any single character, or use a tamper button, and decryption will be rejected.
         </p>
 
         <label>Cipher
@@ -581,56 +636,56 @@
           </select>
         </label>
 
-        <label>256-Bit Key (64 hex chars — edit to break!)
+        <label>Key (256-bit, hex)
           <input class="mono" id="decKey" type="text" placeholder="64 hex characters...">
         </label>
         <div class="diff-preview mono" id="diffKey"></div>
 
-        <label>96-Bit Nonce (24 hex chars — edit to break!)
+        <label>Nonce (96-bit, hex)
           <input class="mono" id="decNonce" type="text" placeholder="24 hex characters...">
         </label>
         <div class="diff-preview mono" id="diffNonce"></div>
 
-        <label>Ciphertext + 16-Byte Auth Tag (hex — edit to break!)
+        <label>Ciphertext + tag (hex)
           <textarea class="mono" id="decCt" placeholder="Encrypted ciphertext + tag in hex..."></textarea>
         </label>
         <div class="diff-preview mono" id="diffCt"></div>
 
-        <label>AAD Header
+        <label>Associated data
           <input id="decHeader" type="text" value="capstone-demo">
         </label>
 
         <div class="rowbtn" style="margin-top:14px;">
-          <button class="btn-danger btn-sm" onclick="tamperField('decKey')">⚡ Flip 1 Bit in Key</button>
-          <button class="btn-danger btn-sm" onclick="tamperField('decNonce')">⚡ Flip 1 Bit in Nonce</button>
-          <button class="btn-danger btn-sm" onclick="tamperField('decCt')">⚡ Flip 1 Bit in Ciphertext</button>
-          <button class="btn-danger btn-sm" onclick="tamperHeader()">⚡ Alter Header</button>
-          <button class="btn-ghost btn-sm" onclick="restoreDecrypt()">↺ Restore Original</button>
+          <button class="btn-danger btn-sm" onclick="tamperField('decKey')"><svg class="i i-sm"><use href="#i-flip"/></svg>Flip a bit in the key</button>
+          <button class="btn-danger btn-sm" onclick="tamperField('decNonce')"><svg class="i i-sm"><use href="#i-flip"/></svg>Flip a bit in the nonce</button>
+          <button class="btn-danger btn-sm" onclick="tamperField('decCt')"><svg class="i i-sm"><use href="#i-flip"/></svg>Flip a bit in the ciphertext</button>
+          <button class="btn-danger btn-sm" onclick="tamperHeader()"><svg class="i i-sm"><use href="#i-flip"/></svg>Change associated data</button>
+          <button class="btn-ghost btn-sm" onclick="restoreDecrypt()"><svg class="i i-sm"><use href="#i-undo"/></svg>Restore original</button>
         </div>
       </article>
 
       <article class="card">
         <div class="card-head">
-          <h2 class="card-title">Authenticated Decryption Result</h2>
+          <h2 class="card-title"><svg class="i"><use href="#i-shield"/></svg>Decryption result</h2>
           <span class="badge" id="badgeDecVerdict">Ready</span>
         </div>
         <p class="note" style="margin-top:0;">
-          Both AES-256-GCM and ChaCha20-Poly1305 are AEAD ciphers: changing a single bit in the key, nonce, ciphertext, authentication tag, or AAD header invalidates the tag before any plaintext is released.
+          AES-256-GCM and ChaCha20-Poly1305 are authenticated ciphers. A single changed bit in the key, nonce, ciphertext, tag or associated data makes the tag check fail, and no plaintext is released.
         </p>
         <div class="rowbtn">
-          <button class="btn-emerald" id="btnDecrypt" style="padding:12px 24px; font-size:15px;">🔓 Verify &amp; Decrypt Now</button>
+          <button class="btn-emerald btn-lg" id="btnDecrypt"><svg class="i"><use href="#i-unlock"/></svg>Verify &amp; decrypt</button>
         </div>
 
         <div class="outcome" id="decOutcome"></div>
 
         <div class="card" style="margin-top:18px; background:var(--bg2);">
           <div class="card-head" style="margin-bottom:6px;">
-            <h2 class="card-title" style="font-size:11.5px;">Live Modification Monitor</h2>
+            <h2 class="card-title" style="font-size:13px;">Changes since encryption</h2>
           </div>
-          <div class="m-row in"><span>Key matches original</span><b id="monKey">—</b></div>
-          <div class="m-row in"><span>Nonce matches original</span><b id="monNonce">—</b></div>
-          <div class="m-row in"><span>Ciphertext+Tag matches original</span><b id="monCt">—</b></div>
-          <div class="m-row in"><span>AAD Header matches original</span><b id="monHdr">—</b></div>
+          <div class="m-row in"><span>Key</span><b id="monKey">—</b></div>
+          <div class="m-row in"><span>Nonce</span><b id="monNonce">—</b></div>
+          <div class="m-row in"><span>Ciphertext + tag</span><b id="monCt">—</b></div>
+          <div class="m-row in"><span>Associated data</span><b id="monHdr">—</b></div>
         </div>
       </article>
     </div>
@@ -642,43 +697,43 @@
   <section class="view-pane" id="tab-lab">
     <article class="card">
       <div class="card-head">
-        <h2 class="card-title">Live Raspberry Pi 5 Entropy &amp; ML Predictability Lab</h2>
+        <h2 class="card-title"><svg class="i"><use href="#i-flask"/></svg>Live entropy &amp; ML lab</h2>
         <span class="badge" id="badgeLab">Idle</span>
       </div>
       <p class="note" style="margin-top:0;">
-        Capture a fresh bitstream from any source under any target mode (e.g., <b>Final Rig LSB</b> vs. <b>Sign-Compare</b> vs. <b>High&lt;255</b> vs. <b>Dead Zeros</b>), run live <b>NIST SP 800-90B</b> estimators + live <b>4-Predictor CPU ML</b> (Majority, Order-8 Counting Table, Linear-32, Neural MLP-32), and compare runs side-by-side.
+        Capture a fresh bitstream from any source, then run the NIST SP 800-90B estimators and four next-bit predictors on it. Compare the final settings against the deliberate fault modes in the history table below.
       </p>
 
       <div class="grid-3">
-        <label>Entropy Source
+        <label>Source
           <select id="labSource">
-            <option value="visual">Visual (Lava Lamp Camera)</option>
-            <option value="acoustic">Acoustic (48 kHz USB Mic)</option>
-            <option value="jitter">Computational (CPU Jitter)</option>
+            <option value="visual">Visual (lava lamp camera)</option>
+            <option value="acoustic">Acoustic (48 kHz USB microphone)</option>
+            <option value="jitter">Computational (CPU jitter)</option>
           </select>
         </label>
-        <label>Target / Test Mode
+        <label>Capture mode
           <select id="labPreset"></select>
         </label>
-        <label>Capture Depth
+        <label>Sample size
           <select id="labMode">
-            <option value="quick">Live Demo — 200,000 bits (~2–5 s · tight ML CI)</option>
-            <option value="fast">Fast Preview — 65,536 bits (~1–2 s)</option>
-            <option value="full_nist">Official NIST SP 800-90B — 1,000,000 bits (~10–25 s on Pi 5)</option>
+            <option value="quick">200,000 bits (recommended, a few seconds)</option>
+            <option value="fast">65,536 bits (fast preview)</option>
+            <option value="full_nist">1,000,000 bits (full SP 800-90B size, 10 to 25 s)</option>
           </select>
         </label>
       </div>
 
       <div class="rowbtn" style="margin-top:14px;">
-        <button class="btn-primary" id="btnRunLab">🔬 Run Live NIST SP 800-90B + Live ML</button>
-        <button class="btn-ghost btn-sm" id="btnClearHistory">Clear Comparison Table</button>
+        <button class="btn-primary" id="btnRunLab"><svg class="i"><use href="#i-play"/></svg>Run analysis</button>
+        <button class="btn-ghost btn-sm" id="btnClearHistory">Clear history</button>
       </div>
 
       <!-- ANIMATED WAITING OVERLAY -->
       <div class="wait-box" id="labWait">
         <div class="radar"></div>
-        <h3 style="margin:0 0 6px; font-size:16px; color:var(--cyan);" id="labWaitTitle">Running Live Analysis…</h3>
-        <div class="note" id="labWaitStage" style="font-size:13.5px; color:var(--fg);">Initializing…</div>
+        <h3 style="margin:0 0 6px; font-size:15px; font-weight:600; color:var(--fg);" id="labWaitTitle">Running analysis…</h3>
+        <div class="note" id="labWaitStage" style="font-size:13px; color:var(--fg2);">Starting…</div>
         <div style="width:min(480px, 90%); margin-top:14px;">
           <div class="meter"><i id="labWaitBar" style="width:5%;"></i></div>
           <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:6px;">
@@ -693,22 +748,24 @@
     <div class="grid-2" id="labResultsGrid" style="margin-top:16px; display:none;">
       <article class="card">
         <div class="card-head">
-          <h2 class="card-title">Live SP 800-90B Min-Entropy Breakdown</h2>
+          <h2 class="card-title"><svg class="i"><use href="#i-chart"/></svg>NIST SP 800-90B estimators</h2>
           <span class="badge" id="labNistBadge">—</span>
         </div>
-        <div id="labNistSummary" style="font-size:13px; margin-bottom:10px;"></div>
+        <div id="labNistVerdict"></div>
+        <div id="labNistSummary" class="note" style="margin:0 0 6px;"></div>
         <div id="labNistBars"></div>
       </article>
 
       <article class="card">
         <div class="card-head">
-          <h2 class="card-title">Live Pi 5 ML Next-Bit Predictors</h2>
+          <h2 class="card-title"><svg class="i"><use href="#i-chart"/></svg>Next-bit predictors</h2>
           <span class="badge" id="labMlBadge">—</span>
         </div>
-        <div id="labMlSummary" style="font-size:13px; margin-bottom:10px;"></div>
+        <div id="labMlVerdict"></div>
+        <div id="labMlSummary" class="note" style="margin:0 0 6px;"></div>
         <div id="labMlBars"></div>
         <div id="labMlNote" class="note" style="margin-top:12px;">
-          Dashed vertical line marks <b>50.0% ideal unpredictability</b>. On healthy Pi 5 LSB captures, all predictors stay near 50% (H_model ≈ 0.99). On weak <b>compare</b> captures, accuracy jumps to ~66–82% immediately!
+          The line marks 50% (pure guessing) and the shaded band is the noise range for this sample size.
         </div>
       </article>
     </div>
@@ -716,20 +773,20 @@
     <!-- RUN HISTORY COMPARISON TABLE -->
     <article class="card" style="margin-top:16px;">
       <div class="card-head">
-        <h2 class="card-title">Live Demo Target Comparison History</h2>
+        <h2 class="card-title"><svg class="i"><use href="#i-history"/></svg>Run history</h2>
         <span class="badge" id="histCount">0 runs</span>
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>Source</th><th>Target Mode</th><th class="num">Samples</th>
-              <th class="num">Health</th><th class="num">NIST / Fast H_min</th>
-              <th class="num">Best Live ML %</th><th class="num">Min H_model</th><th class="num">Time</th>
+              <th>Source</th><th>Mode</th><th class="num">Samples</th>
+              <th class="num">Health tests</th><th class="num">Min-entropy</th>
+              <th>ML result</th><th class="num">Best ML</th><th class="num">Time</th>
             </tr>
           </thead>
           <tbody id="labHistoryBody">
-            <tr><td colspan="8" style="text-align:center; color:var(--muted); padding:18px;">Run any source target above to compare entropy &amp; ML predictability live.</td></tr>
+            <tr><td colspan="8" style="text-align:center; color:var(--muted); padding:18px;">Runs appear here so you can compare capture modes.</td></tr>
           </tbody>
         </table>
       </div>
@@ -742,20 +799,20 @@
   <section class="view-pane" id="tab-bench">
     <article class="card">
       <div class="card-head">
-        <h2 class="card-title">Final Evaluated Pi 5 Captures — NIST SP 800-90B + 4-Tier PyTorch (RTX 5070 Ti)</h2>
-        <span class="badge pass">Archived Paper Data (data/ml/)</span>
+        <h2 class="card-title"><svg class="i"><use href="#i-table"/></svg>Final evaluation results</h2>
+        <span class="badge">From data/ml/</span>
       </div>
       <p class="note" style="margin-top:0;">
-        Loaded directly from your archived 3-seed GPU evaluation (<code>data/ml/pi_ch5_complete/</code> &amp; <code>data/ml/ch5_final_v2/</code>). Use this during Q&amp;A to show the full 256-bit DilatedCNN, GRU, and CausalTransformer results alongside live Pi 5 runs.
+        Results from the final Pi 5 capture session, with the 3-seed GPU predictors (256-bit context) from <code>data/ml/</code>.
       </p>
       <div class="rowbtn" id="benchFilters">
-        <button class="btn-primary btn-sm" data-cat="all">All Streams</button>
-        <button class="btn-ghost btn-sm" data-cat="baseline">Baseline LSB</button>
-        <button class="btn-ghost btn-sm" data-cat="restart">Restart (1k×1k)</button>
-        <button class="btn-ghost btn-sm" data-cat="compare">Compare Mode</button>
-        <button class="btn-ghost btn-sm" data-cat="lampoff">Lamp OFF</button>
-        <button class="btn-ghost btn-sm" data-cat="stress">Stress Tests</button>
-        <button class="btn-ghost btn-sm" data-cat="rejected">Faulty (Rejected)</button>
+        <button class="btn-primary btn-sm" data-cat="all">All</button>
+        <button class="btn-ghost btn-sm" data-cat="baseline">Final LSB</button>
+        <button class="btn-ghost btn-sm" data-cat="restart">Restart test</button>
+        <button class="btn-ghost btn-sm" data-cat="compare">Compare method</button>
+        <button class="btn-ghost btn-sm" data-cat="lampoff">Lamp off</button>
+        <button class="btn-ghost btn-sm" data-cat="stress">Stress tests</button>
+        <button class="btn-ghost btn-sm" data-cat="rejected">Rejected settings</button>
       </div>
       <div style="overflow-x:auto; max-height:380px; overflow-y:auto; margin-top:10px;">
         <table>
@@ -775,7 +832,7 @@
 
     <article class="card" style="margin-top:18px;">
       <div class="card-head">
-        <h2 class="card-title">Evaluation Figures Gallery (Click Any Plot to Zoom)</h2>
+        <h2 class="card-title"><svg class="i"><use href="#i-image"/></svg>Figures</h2>
         <span class="badge" id="figCount">0 figures</span>
       </div>
       <div class="gallery" id="benchGallery"></div>
@@ -797,6 +854,42 @@ const post = (url, body) => fetch(url, {
 }).then(r => r.json());
 
 const NAMES = ["visual", "acoustic", "jitter"];
+const ico = (name, cls = "") => `<svg class="i ${cls}"><use href="#i-${name}"/></svg>`;
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const TONE_BADGE = {ok: "pass", bad: "fail", warn: "warn", info: "info"};
+const TONE_ICON = {ok: "check-circle", bad: "alert", warn: "alert", info: "info"};
+
+function presetExpect(src, id) {
+  const p = (PRESETS[src] || []).find(x => x.id === id);
+  return p && p.expect ? p.expect : "random";
+}
+
+// Turns the server's statistical verdict into what the audience should read.
+// A deliberate fault that gets caught is reported as expected, not as an alarm.
+function mlVerdict(src, preset, ml, isPiCam) {
+  const expect = presetExpect(src, preset);
+  const found = ml.verdict ? ml.verdict !== "random" : Boolean(ml.predictable);
+  const band = (ml.noise_band ?? ml.ci_99_half ?? 0).toFixed(2);
+  const what = ml.verdict === "biased" ? "an uneven share of 0s and 1s" : "a learnable pattern";
+  if (!found && expect === "random") {
+    return {tone: "ok", short: "No pattern found", title: "No pattern found",
+      text: `No predictor beat the majority guess by more than the noise band (±${band}% at this sample size).`};
+  }
+  if (!found) {
+    return {tone: "info", short: "Not detected at this size", title: "Fault not detected at this sample size",
+      text: "This fault is subtle. Capture 200,000 or 1,000,000 bits to give the predictors enough data."};
+  }
+  if (expect === "pattern") {
+    return {tone: "info", short: "Pattern found (expected)", title: "Pattern found, as expected for this fault",
+      text: `This capture mode is a deliberate fault, and the predictors detected ${what}.`};
+  }
+  if (src === "visual" && isPiCam === false) {
+    return {tone: "warn", short: "Pattern found (desktop webcam)", title: "Pattern found on a desktop webcam",
+      text: "USB webcams compress frames and keep noise reduction on, which makes neighboring pixels predictable. The evaluated rig uses the Pi Camera with raw frames and noise reduction off."};
+  }
+  return {tone: "bad", short: "Pattern found", title: "Pattern found",
+    text: `A predictor detected ${what} beyond the noise band. Check the capture conditions (CPU governor, lighting, other running programs).`};
+}
 let PRESETS = {};
 let POOL_STATE = null;
 let ORIG_DEC = null;
@@ -851,10 +944,10 @@ async function loadDevices() {
   const nistPill = $("pillNist");
   if (d.ea_non_iid_available) {
     nistPill.className = "pill ok";
-    nistPill.innerHTML = `<span class="dot"></span>NIST ea_non_iid: <b>Ready (C++)</b>`;
+    nistPill.innerHTML = `<span class="dot"></span>NIST tool <b>ea_non_iid ready</b>`;
   } else {
     nistPill.className = "pill warn";
-    nistPill.innerHTML = `NIST ea_non_iid: <b>Python Estimators</b>`;
+    nistPill.innerHTML = `<span class="dot"></span>NIST tool <b>Python estimators</b>`;
   }
 
   updateCpuPills(d.cpu);
@@ -866,12 +959,12 @@ function updateCpuPills(cpu) {
   const g = cpu.governor || (cpu.platform === "Windows" ? "Windows" : "N/A");
   const gp = $("pillGov");
   gp.className = "pill " + (g === "performance" ? "ok" : (cpu.is_pi5 ? "warn" : ""));
-  gp.innerHTML = `<span class="dot"></span>Gov: <b>${g}</b>`;
+  gp.innerHTML = `<span class="dot"></span>Governor <b>${g}</b>`;
 
   const parts = [];
   if (cpu.freq_mhz) parts.push(`${(cpu.freq_mhz / 1000).toFixed(2)} GHz`);
   if (cpu.temp_c) parts.push(`${cpu.temp_c}°C`);
-  $("pillCpu").innerHTML = `CPU: <b>${parts.length ? parts.join(" · ") : cpu.machine}</b>`;
+  $("pillCpu").innerHTML = `CPU <b>${parts.length ? parts.join(" · ") : cpu.machine}</b>`;
 }
 
 $("btnRefreshDev").onclick = loadDevices;
@@ -935,10 +1028,10 @@ function drawLoop() {
     const [g, w, h] = wctx;
     const wave = live.wave.length ? live.wave : shown.wave;
     const peak = Math.max(250, ...wave.map(Math.abs));
-    g.strokeStyle = "rgba(34,211,238,0.16)";
+    g.strokeStyle = "rgba(125,133,152,0.25)";
     g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
-    g.strokeStyle = "#22d3ee";
-    g.lineWidth = 1.8;
+    g.strokeStyle = cssVar("--accent");
+    g.lineWidth = 1.6;
     g.beginPath();
     for (let i = 0; i < shown.wave.length; i++) {
       shown.wave[i] += (((wave[i] || 0) / peak) - shown.wave[i]) * 0.25;
@@ -962,8 +1055,8 @@ function drawLoop() {
         const target = Math.max(-1, Math.min(1, ((t[i] || med) - med) / spread));
         shown.ticks[i] += (target - shown.ticks[i]) * 0.22;
         const bh = shown.ticks[i] * h * 0.42;
-        g.fillStyle = (t[i] & 1) ? "#22d3ee" : "#a78bfa";
-        g.globalAlpha = (t[i] & 1) ? 0.92 : 0.45;
+        g.fillStyle = (t[i] & 1) ? cssVar("--accent") : "#7d8598";
+        g.globalAlpha = (t[i] & 1) ? 0.9 : 0.55;
         g.fillRect(i * bw + 1, h / 2 - Math.max(bh, 0) - 1, Math.max(1.5, bw - 2), Math.abs(bh) + 2);
       }
       g.globalAlpha = 1;
@@ -1006,19 +1099,19 @@ async function renderSourceCard(name, r) {
   }
   card.classList.add(r.ok ? "pass" : "fail");
   badge.className = "badge " + (r.ok ? "pass" : "fail");
-  badge.textContent = r.ok ? "PASS" : "FAIL";
+  badge.innerHTML = r.ok ? `${ico("check", "i-sm")}Pass` : `${ico("x", "i-sm")}Fail`;
 
   const rows = r.error
     ? [["Error", r.error]]
     : [
-        ["Samples / 1s", `${r.samples.toLocaleString()} (${(r.ones * 100).toFixed(1)}% ones)`],
-        ["RCT (longest run)", `${r.rct} < ${r.rct_cutoff}`],
-        ["APT (worst/1024)", `${r.apt} < ${r.apt_cutoff}`],
-        ["Fast H_min / Credited", `${r.fast_est ? r.fast_est.h_fast_min.toFixed(3) : "—"} · ${r.credited_bits.toLocaleString()} b`],
+        ["Samples", `${r.samples.toLocaleString()} (${(r.ones * 100).toFixed(1)}% ones)`],
+        ["Repetition count test", `${r.rct} / cut-off ${r.rct_cutoff}`],
+        ["Adaptive proportion test", `${r.apt} / cut-off ${r.apt_cutoff}`],
+        ["Credited entropy", `${r.credited_bits.toLocaleString()} bits`],
       ];
   if (r.live_ml && !r.live_ml.error) {
-    const mlTag = r.live_ml.predictable ? "PREDICTABLE" : "OK";
-    rows.push(["Live Pi ML Best", `${r.live_ml.best_acc.toFixed(1)}% · ${mlTag} (H_mod ${r.live_ml.min_h_model.toFixed(3)})`]);
+    const v = mlVerdict(name, r.preset, r.live_ml, r.is_pi_camera);
+    rows.push([`Quick ML check (${r.samples.toLocaleString()} bits)`, `<span class="t-${v.tone}">${v.short}</span>`]);
   }
   const bitsHtml = (r.preview_bits || []).slice(0, 64)
     .map(b => `<i class="${b ? "b1" : "b0"}"></i>`).join("");
@@ -1043,22 +1136,22 @@ async function renderPoolState(state, animateKeys = true) {
       slot.innerHTML = `<small>${name}</small><b>Not run</b>`;
     } else {
       slot.classList.add(s.ok ? "pass" : "fail");
-      slot.innerHTML = `<small>${name}</small><b>${s.ok ? "✓ " + s.credited_bits.toLocaleString() + " b" : "✗ FAIL"}</b>`;
+      slot.innerHTML = `<small>${name}</small><b class="${s.ok ? "t-ok" : "t-bad"}">${s.ok ? ico("check", "i-sm") + s.credited_bits.toLocaleString() + " bits" : ico("x", "i-sm") + "Failed"}</b>`;
     }
   }
 
   const p = state.pool;
-  $("poolCreditText").textContent = `${p.total_credited_bits.toLocaleString()} bits (${p.ratio_to_256}×) → h_out = ${p.h_out_bits.toFixed(1)} bits`;
+  $("poolCreditText").textContent = `${p.total_credited_bits.toLocaleString()} bits in, ${p.h_out_bits.toFixed(1)}-bit seed out`;
   const fillPct = Math.min(100, (p.total_credited_bits / 10256) * 100);
   $("poolMeterFill").style.width = fillPct + "%";
 
   const bPool = $("badgePool");
   const bEnc = $("badgeEnc");
   if (state.ok && state.keys) {
-    bPool.className = "badge pass"; bPool.textContent = "Pool Ready · 256-Bit Seed";
-    bEnc.className = "badge pass"; bEnc.textContent = "Keys Autofilled";
+    bPool.className = "badge pass"; bPool.innerHTML = `${ico("check", "i-sm")}Seed ready`;
+    bEnc.className = "badge pass"; bEnc.innerHTML = `${ico("check", "i-sm")}Keys ready`;
     $("btnEncrypt").disabled = false;
-    $("encNote").textContent = "Pool keys autofilled. Click Encrypt to generate ciphertext and populate the Decrypt & Tamper Lab.";
+    $("encNote").textContent = "Keys are ready. Encrypt a message to send it to the tamper lab.";
     $("fpAes").textContent = state.keys.aes_fp;
     $("fpCha").textContent = state.keys.chacha_fp;
     if (animateKeys) {
@@ -1080,11 +1173,11 @@ async function renderPoolState(state, animateKeys = true) {
   } else {
     const anyFail = NAMES.some(n => state.sources[n] && !state.sources[n].ok);
     bPool.className = "badge " + (anyFail ? "fail" : "");
-    bPool.textContent = anyFail ? "Health Test Failed — Blocked" : "Waiting for 3 sources";
+    bPool.textContent = anyFail ? "Blocked by health tests" : "Waiting for sources";
     bEnc.className = "badge " + (anyFail ? "fail" : "");
-    bEnc.textContent = anyFail ? "No Key Generated" : "Pool Locked";
+    bEnc.textContent = anyFail ? "No key generated" : "Waiting for keys";
     $("btnEncrypt").disabled = true;
-    $("valSeed").textContent = anyFail ? "BLOCKED: A source failed SP 800-90B RCT/APT health tests." : "— run all 3 healthy sources to autofill —";
+    $("valSeed").textContent = anyFail ? "Blocked: a source failed its health tests, so no seed was made." : "— capture all three sources —";
     $("valAesKey").textContent = $("valAesNonce").textContent = $("valChaKey").textContent = $("valChaNonce").textContent = "—";
     $("fpAes").textContent = $("fpCha").textContent = "—";
     if (anyFail) setPipelineStep(1, true);
@@ -1097,7 +1190,7 @@ async function runSingleSource(name) {
   card.classList.remove("pass", "fail");
   card.classList.add("busy");
   badge.className = "badge busy";
-  badge.textContent = "Capturing…";
+  badge.textContent = "Capturing";
   setPipelineStep(0);
   $("pipeStatus").textContent = `Capturing 4,096 samples from ${name} (${$("preset-" + name).value}) + running fast live ML…`;
 
@@ -1111,7 +1204,7 @@ async function runSingleSource(name) {
     await renderSourceCard(name, res.source_result);
     await renderPoolState(res.state, true);
     $("pipeStatus").textContent = res.state.ok
-      ? `All 3 sources passed — SHA-256 entropy pool mixed (${res.state.pool.total_credited_bits.toLocaleString()} credited bits) and keys autofilled!`
+      ? `All three sources passed. The pool has ${res.state.pool.total_credited_bits.toLocaleString()} credited bits and the keys are ready.`
       : `${name} captured (${res.source_result.ok ? "PASS" : "FAIL"}). Run the remaining sources to fill the pool.`;
   } catch (e) {
     card.classList.remove("busy");
@@ -1127,7 +1220,7 @@ $("btnRunAll").onclick = async () => {
     $("card-" + n).classList.remove("pass", "fail");
     $("card-" + n).classList.add("busy");
     $("badge-" + n).className = "badge busy";
-    $("badge-" + n).textContent = "Capturing…";
+    $("badge-" + n).textContent = "Capturing";
   });
   $("pipeStatus").textContent = "Capturing 4,096 samples from Visual, Acoustic, and CPU Jitter…";
 
@@ -1150,8 +1243,8 @@ $("btnRunAll").onclick = async () => {
     }
     await renderPoolState(res, true);
     $("pipeStatus").textContent = res.ok
-      ? `Completed in ${res.seconds}s — all 3 health tests passed, SHA-256 seed mixed, HKDF keys & nonces autofilled!`
-      : `Completed in ${res.seconds}s — a source failed SP 800-90B health tests. NO KEY GENERATED.`;
+      ? `Done in ${res.seconds}s. All health tests passed, the seed was mixed and the keys were derived.`
+      : `Done in ${res.seconds}s. A source failed its health tests, so no key was generated.`;
   } catch (e) {
     $("pipeStatus").textContent = "Server error: " + e;
     NAMES.forEach(n => $("card-" + n).classList.remove("busy"));
@@ -1185,7 +1278,7 @@ $("btnEncrypt").onclick = async () => {
     scrambleHex($("encTag"), res.tag_hex),
   ]);
   $("encUsedNonce").textContent = res.nonce_hex;
-  $("encNote").textContent = `Encrypted ${res.plaintext_len} bytes with ${res.cipher === "aes" ? "AES-256-GCM" : "ChaCha20-Poly1305"}. Autofilled into Tab 2 (Decrypt & Tamper Lab).`;
+  $("encNote").textContent = `Encrypted ${res.plaintext_len} bytes with ${res.cipher === "aes" ? "AES-256-GCM" : "ChaCha20-Poly1305"}. The result is loaded in the tamper lab.`;
   $("btnSendDecrypt").disabled = false;
 
   // Autofill Decrypt & Tamper Lab
@@ -1252,14 +1345,10 @@ function updateTamperMonitor() {
   const cOk = $("decCt").value.trim().toLowerCase() === ORIG_DEC.ct_hex;
   const hOk = $("decHeader").value === ORIG_DEC.header;
 
-  $("monKey").textContent = kOk ? "✓ Match" : "✗ MODIFIED";
-  $("monKey").style.color = kOk ? "#6ee7b7" : "#fda4af";
-  $("monNonce").textContent = nOk ? "✓ Match" : "✗ MODIFIED";
-  $("monNonce").style.color = nOk ? "#6ee7b7" : "#fda4af";
-  $("monCt").textContent = cOk ? "✓ Match" : "✗ MODIFIED";
-  $("monCt").style.color = cOk ? "#6ee7b7" : "#fda4af";
-  $("monHdr").textContent = hOk ? "✓ Match" : "✗ MODIFIED";
-  $("monHdr").style.color = hOk ? "#6ee7b7" : "#fda4af";
+  $("monKey").innerHTML = kOk ? `<span class="t-ok">${ico("check", "i-sm")} Unchanged</span>` : `<span class="t-bad">${ico("x", "i-sm")} Modified</span>`;
+  $("monNonce").innerHTML = nOk ? `<span class="t-ok">${ico("check", "i-sm")} Unchanged</span>` : `<span class="t-bad">${ico("x", "i-sm")} Modified</span>`;
+  $("monCt").innerHTML = cOk ? `<span class="t-ok">${ico("check", "i-sm")} Unchanged</span>` : `<span class="t-bad">${ico("x", "i-sm")} Modified</span>`;
+  $("monHdr").innerHTML = hOk ? `<span class="t-ok">${ico("check", "i-sm")} Unchanged</span>` : `<span class="t-bad">${ico("x", "i-sm")} Modified</span>`;
 
   $("diffKey").innerHTML = renderDiff(ORIG_DEC.key_hex, $("decKey").value.trim().toLowerCase());
   $("diffNonce").innerHTML = renderDiff(ORIG_DEC.nonce_hex, $("decNonce").value.trim().toLowerCase());
@@ -1267,7 +1356,7 @@ function updateTamperMonitor() {
 
   const allSame = kOk && nOk && cOk && hOk;
   $("badgeTamperState").className = "badge " + (allSame ? "pass" : "fail");
-  $("badgeTamperState").textContent = allSame ? "Original Intact" : "Tampered!";
+  $("badgeTamperState").textContent = allSame ? "Unmodified" : "Modified";
 }
 
 ["decKey", "decNonce", "decCt", "decHeader"].forEach(id => {
@@ -1287,16 +1376,16 @@ $("btnDecrypt").onclick = async () => {
   void out.offsetWidth; // trigger re-animation
   if (res.ok) {
     out.className = "outcome show ok";
-    out.innerHTML = `<div style="font-weight:700; font-size:15px; margin-bottom:6px;">✓ AUTHENTICATED &amp; DECRYPTED</div>
-      <div style="font-size:14px; background:rgba(0,0,0,0.28); padding:10px; border-radius:7px; color:#fff;">${escapeHtml(res.text)}</div>`;
+    out.innerHTML = `<div class="outcome-title">${ico("check-circle", "i-lg")}Tag verified, message decrypted</div>
+      <div class="outcome-body">${escapeHtml(res.text)}</div>`;
     $("badgeDecVerdict").className = "badge pass";
-    $("badgeDecVerdict").textContent = "VALID TAG";
+    $("badgeDecVerdict").innerHTML = `${ico("check", "i-sm")}Valid tag`;
   } else {
     out.className = "outcome show bad";
-    out.innerHTML = `<div style="font-weight:700; font-size:15px; margin-bottom:6px;">✗ DECRYPTION REJECTED — INTEGRITY BROKEN</div>
-      <div style="font-size:13px;">${escapeHtml(res.reason || "InvalidTag")}</div>`;
+    out.innerHTML = `<div class="outcome-title">${ico("alert", "i-lg")}Rejected: the authentication tag did not match</div>
+      <div class="outcome-body">${escapeHtml(res.reason || "InvalidTag")}</div>`;
     $("badgeDecVerdict").className = "badge fail";
-    $("badgeDecVerdict").textContent = "REJECTED";
+    $("badgeDecVerdict").innerHTML = `${ico("x", "i-sm")}Rejected`;
   }
 };
 
@@ -1325,10 +1414,10 @@ $("btnRunLab").onclick = async () => {
   const btn = $("btnRunLab");
   btn.disabled = true;
   $("badgeLab").className = "badge busy";
-  $("badgeLab").textContent = "Running…";
+  $("badgeLab").textContent = "Running";
   $("labWait").classList.add("show");
-  $("labWaitTitle").textContent = `Analyzing ${$("labSource").value.toUpperCase()} (${$("labPreset").value})…`;
-  $("labWaitStage").textContent = "Starting live capture…";
+  $("labWaitTitle").textContent = `Analyzing ${$("labSource").value} (${$("labPreset").selectedOptions[0]?.text || $("labPreset").value})`;
+  $("labWaitStage").textContent = "Starting capture…";
   $("labWaitBar").style.width = "5%";
   $("labWaitPct").textContent = "5%";
   $("labWaitTime").textContent = "0.0s";
@@ -1360,7 +1449,7 @@ $("btnRunLab").onclick = async () => {
           await renderPoolState(j.result.pool_state, false);
         }
         $("badgeLab").className = "badge pass";
-        $("badgeLab").textContent = `Done (${j.elapsed.toFixed(1)}s)`;
+        $("badgeLab").innerHTML = `${ico("check", "i-sm")}Done in ${j.elapsed.toFixed(1)} s`;
         break;
       }
       if (j.status === "error") {
@@ -1389,58 +1478,63 @@ function renderLabResult(res, elapsed) {
   // NIST panel
   let hHeadline = s.fast_est ? s.fast_est.h_fast_min : 0;
   let estBars = [];
+  const expect = presetExpect(res.source, res.preset);
+  const nistTone = h => h >= 0.75 ? "ok" : (expect === "pattern" ? "info" : "bad");
   if (nist && nist.ran && nist.ok && nist.estimators && nist.estimators.length) {
     hHeadline = nist.h_original;
-    $("labNistBadge").className = "badge " + (hHeadline >= 0.75 ? "pass" : "fail");
-    $("labNistBadge").textContent = `Real ea_non_iid: H = ${hHeadline.toFixed(4)}`;
-    $("labNistSummary").innerHTML = `Official C++ <b>NIST SP 800-90B</b> on <b>${res.samples.toLocaleString()}</b> bits (${nist.seconds}s) · Lowest: <b>${nist.lowest_estimator}</b> · Health: <b>${s.ok ? "PASS" : "FAIL"}</b>`;
+    $("labNistBadge").className = "badge " + TONE_BADGE[nistTone(hHeadline)];
+    $("labNistBadge").textContent = `H = ${hHeadline.toFixed(4)}`;
+    $("labNistSummary").innerHTML = `NIST <code>ea_non_iid</code> on ${res.samples.toLocaleString()} bits (${nist.seconds} s). Lowest estimator: ${nist.lowest_estimator}. Health tests: ${s.ok ? "passed" : "failed"}.`;
     estBars = nist.estimators.map(e => ({name: e.name, val: e.value}));
   } else {
-    $("labNistBadge").className = "badge " + (hHeadline >= 0.75 ? "pass" : "fail");
-    $("labNistBadge").textContent = `Fast SP 800-90B: H ≈ ${hHeadline.toFixed(4)}`;
-    $("labNistSummary").innerHTML = `Fast Python SP 800-90B on <b>${res.samples.toLocaleString()}</b> bits · RCT ${s.rct}/${s.rct_cutoff} · APT ${s.apt}/${s.apt_cutoff} · Health: <b>${s.ok ? "PASS" : "FAIL"}</b>`;
+    $("labNistBadge").className = "badge " + TONE_BADGE[nistTone(hHeadline)];
+    $("labNistBadge").textContent = `H ≈ ${hHeadline.toFixed(4)}`;
+    $("labNistSummary").innerHTML = `Python versions of the SP 800-90B estimators on ${res.samples.toLocaleString()} bits (the C++ tool is not installed here). Health tests: ${s.ok ? "passed" : "failed"} (RCT ${s.rct}/${s.rct_cutoff}, APT ${s.apt}/${s.apt_cutoff}).`;
     const fe = s.fast_est || {};
     estBars = [
-      {name: "Most Common Value (MCV)", val: fe.h_mcv || 0},
-      {name: "Markov Chain Estimate", val: fe.h_markov || 0},
-      {name: "Lag 1–16 Predictability", val: fe.h_lag || 0},
-      {name: "Shannon H1 (Reference)", val: fe.h_shannon || 0},
+      {name: "Most common value", val: fe.h_mcv || 0},
+      {name: "Markov", val: fe.h_markov || 0},
+      {name: "Lag prediction (1–16)", val: fe.h_lag || 0},
+      {name: "Shannon (reference)", val: fe.h_shannon || 0},
     ];
   }
 
+  const nt = nistTone(hHeadline);
+  const nistText = nt === "ok" ? ["Min-entropy at the expected level", "The lowest estimator is in the range the final session measured (about 0.81 to 0.89 bits per sample)."]
+    : nt === "info" ? ["Low min-entropy, as expected for this fault", "This capture mode is a deliberate fault, and the estimators caught it."]
+    : ["Low min-entropy", "The lowest estimator is below the level measured in the final session. Check the capture conditions."];
+  $("labNistVerdict").innerHTML = `<div class="verdict ${nt}">${ico(TONE_ICON[nt])}<div><b>${nistText[0]}</b>${nistText[1]}</div></div>`;
   $("labNistBars").innerHTML = estBars.map(b => {
     const pct = Math.max(0, Math.min(100, b.val * 100));
-    const col = b.val >= 0.78 ? "linear-gradient(90deg,#06b6d4,#10b981)"
-              : b.val >= 0.45 ? "linear-gradient(90deg,#f59e0b,#fbbf24)"
-              : "linear-gradient(90deg,#f43f5e,#fb7185)";
+    const cls = b.val >= 0.75 ? "ok" : (expect === "pattern" ? "neutral" : (b.val >= 0.45 ? "warn" : "bad"));
     return `<div class="bar-row">
       <span>${b.name}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${col};"></div></div>
+      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%;"></div></div>
       <b class="num mono">${b.val.toFixed(4)}</b>
     </div>`;
   }).join("");
 
   // ML panel
   const mlWeak = Boolean(ml.predictable);
-  $("labMlBadge").className = "badge " + (mlWeak ? "fail" : "pass");
-  $("labMlBadge").textContent = mlWeak ? `PREDICTABLE (${ml.best_acc.toFixed(1)}%)` : `UNPREDICTABLE (${ml.best_acc.toFixed(1)}%)`;
-  const frameInfo = (res.source === "visual" && s.frames) ? ` · ${s.frames} frames` : "";
-  $("labMlSummary").innerHTML = `4-predictor Pi 5 CPU audit (${ml.seconds}s)${frameInfo} · Train ${ml.train_bits.toLocaleString()} / Test ${ml.test_bits.toLocaleString()} bits (99.5% CI ±${ml.ci_99_half.toFixed(2)}%) · Min <b>H_model = ${ml.min_h_model.toFixed(4)}</b>`;
+  const v = mlVerdict(res.source, res.preset, ml, res.is_pi_camera);
+  $("labMlBadge").className = "badge " + TONE_BADGE[v.tone];
+  $("labMlBadge").textContent = `Best ${ml.best_acc.toFixed(1)}%`;
+  $("labMlVerdict").innerHTML = `<div class="verdict ${v.tone}">${ico(TONE_ICON[v.tone])}<div><b>${v.title}</b>${v.text}</div></div>`;
+  const frameInfo = (res.source === "visual" && s.frames) ? `, ${s.frames} frames` : "";
+  const band = ml.noise_band ?? ml.ci_99_half;
+  $("labMlSummary").innerHTML = `Trained on ${ml.train_bits.toLocaleString()} bits, tested on ${ml.test_bits.toLocaleString()} unseen bits${frameInfo}. Noise band ±${band.toFixed(2)}%. ${ml.seconds} s.`;
 
-  let noteHtml = `Dashed vertical line marks <b>50.0% ideal unpredictability</b>. On healthy Pi 5 LSB captures, all predictors stay near 50% (H_model ≈ 0.99). On weak <b>compare</b> captures, accuracy jumps to ~66–82% immediately!`;
-  if (res.source === "visual" && !res.is_pi_camera && res.preset === "final") {
-    noteHtml += `<br><span style="color:#fcd34d;"><b>USB/Windows Webcam Note:</b> OpenCV webcams keep hardware MJPEG/YUY2 compression &amp; temporal noise reduction ON, which adds mild adjacent-pixel correlation (~54–59%). On the Raspberry Pi 5 (<code>picamera2</code>), raw RGB888 + NoiseReduction=Off + locked 10 ms exposure scores ~50.2–50.6% (unpredictable).</span>`;
-  }
-  $("labMlNote").innerHTML = noteHtml;
+  $("labMlNote").innerHTML = `The line marks 50% (pure guessing). The shaded band is the noise range for this sample size: accuracy inside it is chance.`;
 
+  const zc = ml.z_crit || 3.48;
+  const hitCls = {ok: "ok", info: "neutral", warn: "warn", bad: "bad"}[v.tone];
   $("labMlBars").innerHTML = (ml.models || []).map(m => {
     const pct = Math.max(0, Math.min(100, m.acc));
-    const col = m.acc <= 52.5 ? "linear-gradient(90deg,#10b981,#22d3ee)"
-              : m.acc <= 65.0 ? "linear-gradient(90deg,#f59e0b,#fbbf24)"
-              : "linear-gradient(90deg,#f43f5e,#fb7185)";
+    const hit = m.z !== undefined ? m.z > zc : m.acc - 50 > band;
+    const cls = hit ? hitCls : "ok";
     return `<div class="bar-row">
       <span>${m.name}</span>
-      <div class="bar-track"><div class="bar-mid"></div><div class="bar-fill" style="width:${pct}%; background:${col};"></div></div>
+      <div class="bar-track"><div class="bar-band" style="left:${50 - band}%; width:${2 * band}%;"></div><div class="bar-mid"></div><div class="bar-fill ${cls}" style="width:${pct}%;"></div></div>
       <b class="num mono">${m.acc.toFixed(1)}%</b>
     </div>`;
   }).join("");
@@ -1455,6 +1549,7 @@ function renderLabResult(res, elapsed) {
     best_ml: ml.best_acc,
     predictable: mlWeak,
     min_h_mod: ml.min_h_model,
+    verdict: v,
     elapsed: elapsed,
   });
   renderLabHistory();
@@ -1463,18 +1558,18 @@ function renderLabResult(res, elapsed) {
 function renderLabHistory() {
   $("histCount").textContent = `${labHistory.length} run${labHistory.length === 1 ? "" : "s"}`;
   if (!labHistory.length) {
-    $("labHistoryBody").innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:18px;">Run any source target above to compare entropy &amp; ML predictability live.</td></tr>`;
+    $("labHistoryBody").innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:18px;">Runs appear here so you can compare capture modes.</td></tr>`;
     return;
   }
   $("labHistoryBody").innerHTML = labHistory.map(r => `<tr>
-    <td><b>${r.source}</b></td>
-    <td><code>${r.preset}</code></td>
+    <td>${r.source}</td>
+    <td>${r.preset}</td>
     <td class="num mono">${r.samples.toLocaleString()}</td>
-    <td class="num"><span class="badge ${r.ok ? "pass" : "fail"}">${r.ok ? "PASS" : "FAIL"}</span></td>
-    <td class="num mono"><b>${r.h_val.toFixed(4)}</b> ${r.is_real_nist ? '<small style="color:var(--cyan);">NIST</small>' : ""}</td>
-    <td class="num mono" style="color:${r.predictable ? "#fda4af" : "#6ee7b7"};"><b>${r.best_ml.toFixed(1)}%</b></td>
-    <td class="num mono">${r.min_h_mod.toFixed(4)}</td>
-    <td class="num mono">${r.elapsed.toFixed(1)}s</td>
+    <td class="num"><span class="${r.ok ? "t-ok" : "t-bad"}">${r.ok ? "Passed" : "Failed"}</span></td>
+    <td class="num mono">${r.h_val.toFixed(4)} <small style="color:var(--muted);">${r.is_real_nist ? "NIST" : "est."}</small></td>
+    <td><span class="t-${r.verdict.tone}">${r.verdict.short}</span></td>
+    <td class="num mono">${r.best_ml.toFixed(1)}%</td>
+    <td class="num mono">${r.elapsed.toFixed(1)} s</td>
   </tr>`).join("");
 }
 
@@ -1524,7 +1619,7 @@ function renderBenchTable(cat) {
       <td class="num mono">${fmt(m["DilatedCNN-256"])}</td>
       <td class="num mono">${fmt(m["GRU-256"])}</td>
       <td class="num mono">${fmt(m["CausalTransformer-256"])}</td>
-      <td class="num mono" style="color:${bad ? "#fda4af" : "#6ee7b7"};"><b>${nh}</b></td>
+      <td class="num mono ${bad ? "t-bad" : ""}">${nh}</td>
     </tr>`;
   }).join("");
 }
