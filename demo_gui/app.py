@@ -379,7 +379,7 @@ class Camera:
             big_changes += int((np.abs(live) > 2).sum())
             frames += 1
             prev = cur
-            if progress_cb and (frames % 3 == 0 or got >= n):
+            if progress_cb:
                 progress_cb(min(1.0, got / max(1, n)), f"Visual frame {frames} ({min(got, n):,}/{n:,} bits)")
 
         if got == 0:
@@ -788,10 +788,10 @@ def run_live_ml_pi5(bits, progress_cb=None):
     st_te, y_te = make_states(te, best_k)
     acc_count = float((pred_tbl[st_te] == y_te).mean())
 
-    # Build sliding 32-bit feature matrix (capped at 60k train / 25k test for <1s speed on Pi 5)
+    # Build sliding 32-bit feature matrix (up to 100k train / 50k test — ~0.6-1.5s on Pi 5)
     K = 32
-    max_tr = min(tr.size - K, 60000)
-    max_te = min(te.size - K, 25000)
+    max_tr = min(tr.size - K, 100000)
+    max_te = min(te.size - K, 50000)
     tr_slice = tr[tr.size - (max_tr + K):]
     te_slice = te[:max_te + K]
 
@@ -810,7 +810,7 @@ def run_live_ml_pi5(bits, progress_cb=None):
     w_lin = np.linalg.solve(gram, Xb_tr.T @ y_pm)
     acc_lin = float(((Xb_te @ w_lin >= 0.0) == (y_te_f >= 0.5)).mean())
 
-    # 4. Compact Nonlinear MLP-32 (32 -> 24 ReLU -> 1, mini-batch Adam in pure NumPy)
+    # 4. Compact Nonlinear MLP-32 (32 -> 24 ReLU -> 1, mini-batch SGD in pure NumPy)
     if progress_cb:
         progress_cb(0.80, "ML 4/4: Nonlinear MLP-32 Neural Predictor (Pi 5 CPU)...")
     rng = np.random.default_rng(42)
@@ -820,12 +820,12 @@ def run_live_ml_pi5(bits, progress_cb=None):
     W2 = rng.normal(0, math.sqrt(1.0 / H_dim), (H_dim, 1)).astype(np.float32)
     b2 = np.zeros(1, dtype=np.float32)
 
-    n_mlp_tr = min(X_tr.shape[0], 24000)
+    n_mlp_tr = min(X_tr.shape[0], 36000)
     Xm = X_tr[-n_mlp_tr:]
     ym = y_tr_f[-n_mlp_tr:, None]
     lr = 0.03
     bs = 512
-    epochs = 6
+    epochs = 8
     for _ in range(epochs):
         perm = rng.permutation(n_mlp_tr)
         for s in range(0, n_mlp_tr, bs):
@@ -866,16 +866,24 @@ def run_live_ml_pi5(bits, progress_cb=None):
     ]
     best_acc = max(m["acc"] for m in models)
     min_h_model = min(m["h_model"] for m in models)
-    ci_half = 2.576 * math.sqrt(0.25 / max(1, min(n_te, max_te))) * 100.0
-    beat_maj = (best_acc - round(acc_maj * 100, 2)) > max(0.8, ci_half)
+    maj_pct = round(acc_maj * 100, 2)
+    # Compare against max(50%, majority) so a 48.8% test-split flip never false-flags a fair 50/50 stream
+    baseline_acc = max(50.0, maj_pct)
+    # Bonferroni-adjusted 99.5% CI half-width across 4 predictors (z = 3.29)
+    n_eval = max(1, min(n_te, max_te))
+    ci_half = 3.29 * math.sqrt(0.25 / n_eval) * 100.0
+    beat_maj = (best_acc - baseline_acc) > max(1.5, ci_half)
+    predictable = bool(beat_maj or best_acc >= 54.0)
 
     return {
         "models": models,
         "best_acc": best_acc,
-        "majority_acc": round(acc_maj * 100, 2),
+        "majority_acc": maj_pct,
+        "baseline_acc": round(baseline_acc, 2),
         "min_h_model": min_h_model,
         "ci_99_half": round(ci_half, 2),
         "beat_majority": beat_maj,
+        "predictable": predictable,
         "train_bits": split,
         "test_bits": n_te,
         "seconds": round(time.perf_counter() - t0, 2),
@@ -1380,8 +1388,9 @@ def api_analyze_async():
     if name not in ("visual", "acoustic", "jitter"):
         return jsonify(ok=False, error="Invalid source"), 400
     preset_id = body.get("preset", "final")
-    mode = body.get("mode", "quick")       # "quick" (32,768 bits) | "full_nist" (1,000,000 bits)
-    n_samples = 1_000_000 if mode == "full_nist" else 32_768
+    mode = body.get("mode", "quick")       # "fast" (65,536) | "quick" (200,000) | "full_nist" (1,000,000)
+    mode_sizes = {"fast": 65_536, "quick": 200_000, "full_nist": 1_000_000}
+    n_samples = mode_sizes.get(mode, 200_000)
     run_nist_bin = bool(body.get("run_nist_bin", True)) and (EA_NON_IID_BIN is not None)
 
     ov = {}
@@ -1428,6 +1437,7 @@ def api_analyze_async():
                 "preset": preset_id,
                 "mode": mode,
                 "samples": int(bits.size),
+                "is_pi_camera": camera.current == "pi",
                 "summary": summary,
                 "ml": ml_res,
                 "nist": nist_res,

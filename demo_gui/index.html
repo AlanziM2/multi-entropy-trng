@@ -662,8 +662,9 @@
         </label>
         <label>Capture Depth
           <select id="labMode">
-            <option value="quick">Quick Live Demo — 32,768 bits (~1–3 s total)</option>
-            <option value="full_nist">Official NIST SP 800-90B — 1,000,000 bits (~5–30 s on Pi 5)</option>
+            <option value="quick">Live Demo — 200,000 bits (~2–5 s · tight ML CI)</option>
+            <option value="fast">Fast Preview — 65,536 bits (~1–2 s)</option>
+            <option value="full_nist">Official NIST SP 800-90B — 1,000,000 bits (~10–25 s on Pi 5)</option>
           </select>
         </label>
       </div>
@@ -706,9 +707,9 @@
         </div>
         <div id="labMlSummary" style="font-size:13px; margin-bottom:10px;"></div>
         <div id="labMlBars"></div>
-        <p class="note" style="margin-top:12px;">
-          Dashed vertical line marks <b>50.0% ideal unpredictability</b>. On healthy LSB captures, all predictors stay near 50% (H_model ≈ 0.99). On weak <b>compare</b> captures, accuracy jumps to ~66–82% immediately!
-        </p>
+        <div id="labMlNote" class="note" style="margin-top:12px;">
+          Dashed vertical line marks <b>50.0% ideal unpredictability</b>. On healthy Pi 5 LSB captures, all predictors stay near 50% (H_model ≈ 0.99). On weak <b>compare</b> captures, accuracy jumps to ~66–82% immediately!
+        </div>
       </article>
     </div>
 
@@ -1016,7 +1017,8 @@ async function renderSourceCard(name, r) {
         ["Fast H_min / Credited", `${r.fast_est ? r.fast_est.h_fast_min.toFixed(3) : "—"} · ${r.credited_bits.toLocaleString()} b`],
       ];
   if (r.live_ml && !r.live_ml.error) {
-    rows.push(["Live Pi ML Best", `${r.live_ml.best_acc.toFixed(1)}% (H_mod ${r.live_ml.min_h_model.toFixed(3)})`]);
+    const mlTag = r.live_ml.predictable ? "PREDICTABLE" : "OK";
+    rows.push(["Live Pi ML Best", `${r.live_ml.best_acc.toFixed(1)}% · ${mlTag} (H_mod ${r.live_ml.min_h_model.toFixed(3)})`]);
   }
   const bitsHtml = (r.preview_bits || []).slice(0, 64)
     .map(b => `<i class="${b ? "b1" : "b0"}"></i>`).join("");
@@ -1419,10 +1421,17 @@ function renderLabResult(res, elapsed) {
   }).join("");
 
   // ML panel
-  const mlWeak = ml.best_acc >= 54.0 || ml.beat_majority;
+  const mlWeak = Boolean(ml.predictable);
   $("labMlBadge").className = "badge " + (mlWeak ? "fail" : "pass");
   $("labMlBadge").textContent = mlWeak ? `PREDICTABLE (${ml.best_acc.toFixed(1)}%)` : `UNPREDICTABLE (${ml.best_acc.toFixed(1)}%)`;
-  $("labMlSummary").innerHTML = `4-predictor Pi 5 CPU audit (${ml.seconds}s) · Train ${ml.train_bits.toLocaleString()} / Test ${ml.test_bits.toLocaleString()} bits · Min <b>H_model = ${ml.min_h_model.toFixed(4)}</b>`;
+  const frameInfo = (res.source === "visual" && s.frames) ? ` · ${s.frames} frames` : "";
+  $("labMlSummary").innerHTML = `4-predictor Pi 5 CPU audit (${ml.seconds}s)${frameInfo} · Train ${ml.train_bits.toLocaleString()} / Test ${ml.test_bits.toLocaleString()} bits (99.5% CI ±${ml.ci_99_half.toFixed(2)}%) · Min <b>H_model = ${ml.min_h_model.toFixed(4)}</b>`;
+
+  let noteHtml = `Dashed vertical line marks <b>50.0% ideal unpredictability</b>. On healthy Pi 5 LSB captures, all predictors stay near 50% (H_model ≈ 0.99). On weak <b>compare</b> captures, accuracy jumps to ~66–82% immediately!`;
+  if (res.source === "visual" && !res.is_pi_camera && res.preset === "final") {
+    noteHtml += `<br><span style="color:#fcd34d;"><b>USB/Windows Webcam Note:</b> OpenCV webcams keep hardware MJPEG/YUY2 compression &amp; temporal noise reduction ON, which adds mild adjacent-pixel correlation (~54–59%). On the Raspberry Pi 5 (<code>picamera2</code>), raw RGB888 + NoiseReduction=Off + locked 10 ms exposure scores ~50.2–50.6% (unpredictable).</span>`;
+  }
+  $("labMlNote").innerHTML = noteHtml;
 
   $("labMlBars").innerHTML = (ml.models || []).map(m => {
     const pct = Math.max(0, Math.min(100, m.acc));
@@ -1444,6 +1453,7 @@ function renderLabResult(res, elapsed) {
     h_val: hHeadline,
     is_real_nist: Boolean(nist && nist.ran && nist.ok),
     best_ml: ml.best_acc,
+    predictable: mlWeak,
     min_h_mod: ml.min_h_model,
     elapsed: elapsed,
   });
@@ -1462,7 +1472,7 @@ function renderLabHistory() {
     <td class="num mono">${r.samples.toLocaleString()}</td>
     <td class="num"><span class="badge ${r.ok ? "pass" : "fail"}">${r.ok ? "PASS" : "FAIL"}</span></td>
     <td class="num mono"><b>${r.h_val.toFixed(4)}</b> ${r.is_real_nist ? '<small style="color:var(--cyan);">NIST</small>' : ""}</td>
-    <td class="num mono" style="color:${r.best_ml > 54 ? "#fda4af" : "#6ee7b7"};"><b>${r.best_ml.toFixed(1)}%</b></td>
+    <td class="num mono" style="color:${r.predictable ? "#fda4af" : "#6ee7b7"};"><b>${r.best_ml.toFixed(1)}%</b></td>
     <td class="num mono">${r.min_h_mod.toFixed(4)}</td>
     <td class="num mono">${r.elapsed.toFixed(1)}s</td>
   </tr>`).join("");
