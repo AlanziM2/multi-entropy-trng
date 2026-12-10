@@ -130,6 +130,7 @@ def find_ea_non_iid(explicit_path=None):
     home = Path.home()
     candidates.extend([
         home / "SP800-90B_EntropyAssessment" / "cpp" / "ea_non_iid",
+        home / "trng" / "SP800-90B_EntropyAssessment" / "cpp" / "ea_non_iid",
         home / "trng_final" / "ea_non_iid",
         home / "trng" / "ea_non_iid",
         Path("/usr/local/bin/ea_non_iid"),
