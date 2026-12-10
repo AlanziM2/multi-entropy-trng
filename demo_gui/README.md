@@ -37,6 +37,19 @@ Interactive demonstration front end for the full multi-entropy TRNG pipeline, al
    python3 demo_gui/app.py --browser --ea-bin ~/SP800-90B_EntropyAssessment/cpp/ea_non_iid
    ```
 
+## Running as an App Window (Recommended for Demo Day)
+
+`launch_demo.sh` starts the server and opens the demo in its own Chromium app window, with no tabs, address bar or menus. Closing the window stops the server and frees the camera and microphone.
+
+```bash
+cd demo_gui
+./install_launcher.sh      # once: adds a "TRNG Demo" icon to the desktop and the menu
+./launch_demo.sh           # or double-click the icon
+./launch_demo.sh --kiosk   # full screen (Alt+F4 to close)
+```
+
+All bits are captured and tested in Python on the Pi (raw `picamera2` frames, `sounddevice` samples, the timing loop). The window only displays results; its JPEG camera preview is never used as entropy.
+
 ## Tabs Included
 
 1. **Live Pipeline & Encrypt:** Live camera (colour + ROI overlay), microphone waveform, and CPU jitter tick spread; device pickers; per-source target presets (`Final Rig`, `Sign-Compare`, `High<255`, `Full Frame`, `Dead Zeros`); individual source capture that autofills the **SHA-256 Entropy Pool**; full 256-bit Seed, AES-256-GCM Key/Nonce, and ChaCha20-Poly1305 Key/Nonce display; side-by-side live encryption.
