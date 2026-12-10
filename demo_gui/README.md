@@ -1,80 +1,45 @@
-# TRNG demo GUI
+# TRNG Demo Day GUI (Raspberry Pi 5)
 
-A one-page demo of the whole pipeline: camera, microphone and CPU timing jitter
-are captured, health-tested, mixed into the SHA-256 entropy pool, and
-HKDF-SHA256 derives keys that encrypt and decrypt a message.
+Interactive demonstration front end for the full multi-entropy TRNG pipeline, aligned with the final evaluated settings in `code/`.
 
-**This is a demonstration front end. It is not used for any measurement in the
-report.** The numbers in Chapter 5 come from the scripts in `code/` run on the Pi.
+> **Demo-only note:** Full 256-bit keys and 96-bit nonces are displayed and editable in this GUI so evaluators can inspect HKDF derivation and test how flipping a single hex character breaks AEAD decryption. Do not use demo-displayed keys for real secrets.
 
-## Run it
+## Alignment with Final Evaluated Implementation (`code/`)
 
-On Windows, double-click `demo_gui_exe/TRNG_Demo.exe`. It opens in its own
-window and needs no Python. Closing the window stops it.
-
-From source (Windows or the Pi):
-
-```
-pip install flask numpy opencv-python sounddevice cryptography pywebview
-python demo_gui/app.py
-```
-
-This also opens its own window. Add `--browser` to show it in the web browser
-instead, which is the fallback if `pywebview` is not installed.
-
-The window is drawn with the system's web view (WebView2 on Windows), and the
-program talks to it over a local address that only this computer can reach.
-
-## What is on the page
-
-- **Three source cards.** Live camera picture, live microphone waveform, and
-  live loop timings. Under each one is its setting:
-  - Camera: pick the camera.
-  - Microphone: pick the input device.
-  - CPU jitter: timer frequency in MHz and the number of loop steps.
-- **Generate key.** Takes 4,096 samples from each source, runs the Repetition
-  Count Test and the Adaptive Proportion Test, and shows PASS or FAIL for each.
-  If all three pass, the pool and HKDF steps run and two key fingerprints appear.
-- **Simulate a failed source.** Replaces one source with zeros. The health
-  tests fail and no key is generated.
-- **Encrypt a message.** Encrypt with AES-256-GCM or ChaCha20-Poly1305, then
-  decrypt. "Change one bit" alters the ciphertext, and decryption is rejected.
-
-## How it relates to `code/`
-
-The extraction, health tests, pool and key derivation are the same as in the
-four scripts, with the same constants:
-
-| Step | From |
+| Parameter | Final Evaluated Setting (now matched in `demo_gui/app.py`) |
 |---|---|
-| LSB of the frame difference, pixels at 0 or 255 skipped, every 2nd row and column | `visual_capture.py` |
-| LSB of each 16-bit sample, clipped samples skipped, 48 kHz | `acoustic_capture.py` |
-| LSB of each loop timing counted in timer ticks | `jitter_capture.py` |
-| RCT and APT cut-offs, pool layout, HKDF labels, fingerprints | `keygen.py` |
+| Min-entropy constants (`H`) | Visual `0.827562`, Acoustic `0.810747`, CPU Jitter `0.865415` (RCT cutoffs `26 / 26 / 25`, APT `653 / 660 / 638`) |
+| Camera exposure | Fixed at `10,000 µs` (one full 100 Hz mains flicker cycle), gain `1.0`, white balance off (`ColourGains = (1.0, 1.0)`) |
+| Colour processing | Three separate colour channels (`B, G, R`), full-colour live preview |
+| Upper clipping threshold | `HIGH = 240` (skips near-saturated pixels; switchable to `255` live to demonstrate stuck pixels) |
+| Region of interest | Lamp ROI `(200, 0, 287, 440)` with live overlay (switchable to Full Frame) |
+| CPU configuration | `54 MHz` ticks / `1,000` loop steps on Raspberry Pi 5, with live CPU governor, clock, and temperature readout |
 
-Differences, all on purpose:
+## Running on Raspberry Pi 5 (Demo Day)
 
-- **Nonces.** `keygen.py` encrypts one message per run. The page lets you
-  encrypt several under one key, and a nonce must never repeat, so the first
-  message uses the label from `keygen.py` and each later one gets its own label.
-- **Windows.** A webcam keeps its automatic exposure and noise reduction, which
-  the Pi script switches off. The Windows clock ticks every 100 ns (10 MHz), so
-  the loop defaults to 20,000 steps there; with 1,000 steps the timing varies by
-  less than one tick and the jitter source fails its health tests. On the Pi the
-  defaults are 54 MHz and 1,000 steps, as in `jitter_capture.py`.
-- **Min-entropy values.** The health-test cut-offs use the development values
-  from `keygen.py`, which were measured on the Pi. On another computer they are
-  only placeholders.
+1. Lock the CPU governor to `performance` before starting (matches the final evaluation):
+   ```bash
+   echo performance | sudo tee /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+   ```
+2. Install Python dependencies (if not already installed):
+   ```bash
+   pip install flask numpy opencv-python sounddevice cryptography
+   ```
+3. Launch the GUI directly on the Pi 5:
+   ```bash
+   # Open locally in the Pi's browser:
+   python3 demo_gui/app.py --browser --port 5000
 
-## What has been tested
+   # Or expose on the Pi's LAN IP so a laptop/projector can display it:
+   python3 demo_gui/app.py --host 0.0.0.0 --port 5000
 
-On Windows 11 with Python 3.13, with a USB microphone and **no camera attached**:
+   # Optional: point explicitly to the compiled NIST SP 800-90B binary
+   python3 demo_gui/app.py --browser --ea-bin ~/SP800-90B_EntropyAssessment/cpp/ea_non_iid
+   ```
 
-- The page loads, lists devices and shows the live microphone and jitter views.
-- With no camera, Generate key reports the visual source as FAIL and makes no key.
-- With the camera replaced by a test stand-in: keys are generated, two runs give
-  different fingerprints, both ciphers decrypt correctly, a changed bit is
-  rejected, and a simulated failed source blocks key generation.
+## Tabs Included
 
-Not tested: a real camera on Windows, and anything on the Raspberry Pi
-(including the `picamera2` path). Try those before relying on it for a demo.
+1. **Live Pipeline & Encrypt:** Live camera (colour + ROI overlay), microphone waveform, and CPU jitter tick spread; device pickers; per-source target presets (`Final Rig`, `Sign-Compare`, `High<255`, `Full Frame`, `Dead Zeros`); individual source capture that autofills the **SHA-256 Entropy Pool**; full 256-bit Seed, AES-256-GCM Key/Nonce, and ChaCha20-Poly1305 Key/Nonce display; side-by-side live encryption.
+2. **Decrypt & Tamper Lab:** Autofilled editable Key, Nonce, Ciphertext+Tag, and AAD Header fields with one-click 1-bit flip buttons and live byte-diff highlighting to demonstrate immediate AEAD `InvalidTag` rejection.
+3. **Live NIST SP 800-90B & ML Lab:** Background runner with waiting animations that captures `32,768` bits (quick demo) or `1,000,000` bits (official NIST), executes the real compiled C++ `ea_non_iid` binary on the Pi 5 (with fast Python SP 800-90B estimators as fallback) plus a live 4-predictor CPU ML audit (`Majority`, `Order-8 Counting Table`, `Linear-32`, `Neural MLP-32`), and records a side-by-side comparison table across target modes.
+4. **Final Pi 5 & 4-Tier ML Results:** Filterable table and zoomable figure gallery loaded directly from `data/ml/pi_ch5_complete/` and `data/ml/ch5_final_v2/`.
