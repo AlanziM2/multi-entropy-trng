@@ -762,13 +762,17 @@ def fast_sp80090b_estimators(bits):
 
 
 def run_live_ml_pi5(bits, progress_cb=None):
-    """Fast 4-predictor live ML audit designed for Raspberry Pi 5 CPU (pure NumPy).
+    """Fast 6-predictor live ML audit designed for Raspberry Pi 5 CPU (pure NumPy).
 
     Chronological 70% train / 30% unseen test split:
       1. Majority baseline (0/1 bias)
-      2. Order-8 Counting Table (exact conditional n-grams, orders 1..8)
-      3. Linear-32 Predictor (regularized linear classifier over 32 previous bits)
-      4. Nonlinear MLP-32 (1-hidden-layer ReLU network over 32 previous bits)
+      2. Persistence (repeat the previous bit), as in the GPU suite
+      3. Lag-Best (best lag and polarity chosen on validation data), as in the GPU suite
+      4. Order-8 Counting Table (exact conditional n-grams, orders 1..8)
+      5. Linear-32 Predictor (regularized linear classifier over 32 previous bits)
+      6. Nonlinear MLP-32 (1-hidden-layer ReLU network over 32 previous bits)
+    The GPU-trained LogReg-256, DilatedCNN-256, GRU-256 and Transformer-256 are too slow for the
+    Pi CPU; their results are shown from data/ml/ on the Final results tab.
     """
     t0 = time.perf_counter()
     n = int(bits.size)
@@ -781,17 +785,38 @@ def run_live_ml_pi5(bits, progress_cb=None):
 
     # 1. Majority
     if progress_cb:
-        progress_cb(0.15, "ML 1/4: Majority baseline...")
+        progress_cb(0.10, "ML 1/6: Majority baseline...")
     maj_bit = 1 if tr.mean() >= 0.5 else 0
     acc_maj = float((te == maj_bit).mean())
-
-    # 2. Order-8 Counting Table (fast vectorized bit-packing)
-    if progress_cb:
-        progress_cb(0.35, "ML 2/4: Order-8 Counting Table (Markov n-grams)...")
-    order = 8
-    # Build integer context states for orders 1..8 and pick best on validation tail of train
     val_cut = int(tr.size * 0.85)
     tr_sub, val_sub = tr[:val_cut], tr[val_cut:]
+
+    # 2. Persistence: predict that the next bit repeats the previous one
+    if progress_cb:
+        progress_cb(0.18, "ML 2/6: Persistence baseline...")
+    acc_pers = float((te[1:] == te[:-1]).mean())
+    n_pers = int(te.size - 1)
+
+    # 3. Lag-Best: best single lag (and direct or inverted) chosen on validation data only
+    if progress_cb:
+        progress_cb(0.26, "ML 3/6: Lag-Best baseline...")
+    best_lag, invert, best_val_lag = 1, False, -1.0
+    for lag in (1, 2, 3, 4, 8, 13, 16, 32, 64, 89, 128, 256):
+        if lag >= val_sub.size or lag >= te.size:
+            continue
+        agree = float((val_sub[lag:] == val_sub[:-lag]).mean())
+        for inv, acc in ((False, agree), (True, 1.0 - agree)):
+            if acc > best_val_lag:
+                best_val_lag, best_lag, invert = acc, lag, inv
+    pred_lag = te[:-best_lag] if not invert else 1 - te[:-best_lag]
+    acc_lag = float((pred_lag == te[best_lag:]).mean())
+    n_lag = int(te.size - best_lag)
+
+    # 4. Order-8 Counting Table (fast vectorized bit-packing)
+    if progress_cb:
+        progress_cb(0.35, "ML 4/6: Order-8 Counting Table (Markov n-grams)...")
+    order = 8
+    # Build integer context states for orders 1..8 and pick best on validation tail of train
 
     def make_states(arr, k):
         s = np.zeros(arr.size - k, dtype=np.int32)
@@ -831,7 +856,7 @@ def run_live_ml_pi5(bits, progress_cb=None):
 
     # 3. Linear-32 (Ridge / Closed-form L2 linear classifier — ultra fast & exact!)
     if progress_cb:
-        progress_cb(0.60, "ML 3/4: Linear-32 Predictor (32-bit context)...")
+        progress_cb(0.60, "ML 5/6: Linear-32 Predictor (32-bit context)...")
     Xb_tr = np.hstack([X_tr, np.ones((X_tr.shape[0], 1), dtype=np.float32)])
     Xb_te = np.hstack([X_te, np.ones((X_te.shape[0], 1), dtype=np.float32)])
     y_pm = y_tr_f * 2.0 - 1.0
@@ -841,7 +866,7 @@ def run_live_ml_pi5(bits, progress_cb=None):
 
     # 4. Compact Nonlinear MLP-32 (32 -> 24 ReLU -> 1, mini-batch SGD in pure NumPy)
     if progress_cb:
-        progress_cb(0.80, "ML 4/4: Nonlinear MLP-32 Neural Predictor (Pi 5 CPU)...")
+        progress_cb(0.80, "ML 6/6: Nonlinear MLP-32 Neural Predictor (Pi 5 CPU)...")
     rng = np.random.default_rng(42)
     H_dim = 24
     W1 = rng.normal(0, math.sqrt(2.0 / K), (K, H_dim)).astype(np.float32)
@@ -890,6 +915,10 @@ def run_live_ml_pi5(bits, progress_cb=None):
     models = [
         {"name": "Majority", "acc": round(acc_maj * 100, 2), "n": n_maj,
          "h_model": round(-math.log2(max(acc_maj, 0.5)), 4)},
+        {"name": "Persistence", "acc": round(acc_pers * 100, 2), "n": n_pers,
+         "h_model": round(-math.log2(max(acc_pers, 0.5)), 4)},
+        {"name": f"Lag-Best (lag {best_lag}{', inverted' if invert else ''})", "acc": round(acc_lag * 100, 2), "n": n_lag,
+         "h_model": round(-math.log2(max(acc_lag, 0.5)), 4)},
         {"name": f"Counting-Table (k={best_k})", "acc": round(acc_count * 100, 2), "n": n_cnt,
          "h_model": round(-math.log2(max(acc_count, 0.5)), 4)},
         {"name": "Linear-32", "acc": round(acc_lin * 100, 2), "n": n_ctx,
@@ -902,16 +931,16 @@ def run_live_ml_pi5(bits, progress_cb=None):
     maj_pct = round(acc_maj * 100, 2)
 
     # Verdict: one-sided z-tests at a family-wise false-alarm rate of 0.1%, split (Bonferroni)
-    # over 4 tests: (a) bias, majority guess vs 50%; (b) each of the 3 learned predictors vs the
+    # over 6 tests: (a) bias, majority guess vs 50%; (b) each of the 5 other predictors vs the
     # better of 50% and the majority guess. A truly random stream is flagged at most ~0.1% of
     # the time at ANY sample size, while real patterns (bias, compare mode, stuck pixels,
     # dead source) give z-scores far above the cut-off. No fixed accuracy threshold is used,
     # because a fixed threshold false-alarms on short captures.
-    z_crit = 3.48                      # one-sided, alpha = 0.001 / 4
+    z_crit = 3.59                      # one-sided, alpha = 0.001 / 6
     se = lambda n: math.sqrt(0.25 / n)  # standard error of an accuracy near 50%
     baseline = max(0.5, acc_maj)
     z_bias = (acc_maj - 0.5) / se(n_maj)
-    for m, acc in zip(models[1:], (acc_count, acc_lin, acc_mlp)):
+    for m, acc in zip(models[1:], (acc_pers, acc_lag, acc_count, acc_lin, acc_mlp)):
         m["z"] = round((acc - baseline) / se(m["n"]), 2)
     models[0]["z"] = round(z_bias, 2)
     biased = z_bias > z_crit

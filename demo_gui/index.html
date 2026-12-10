@@ -701,7 +701,7 @@
         <span class="badge" id="badgeLab">Idle</span>
       </div>
       <p class="note" style="margin-top:0;">
-        Capture a fresh bitstream from any source, then run the NIST SP 800-90B estimators and four next-bit predictors on it. Compare the final settings against the deliberate fault modes in the history table below.
+        Capture a fresh bitstream from any source, then run the NIST SP 800-90B estimators and six next-bit predictors on it (the four GPU-trained models are on the Final results tab). Compare the final settings against the deliberate fault modes in the history table below.
       </p>
 
       <div class="grid-3">
@@ -803,7 +803,7 @@
         <span class="badge">From data/ml/</span>
       </div>
       <p class="note" style="margin-top:0;">
-        Results from the final Pi 5 capture session, with the 3-seed GPU predictors (256-bit context) from <code>data/ml/</code>.
+        Results from the final Pi 5 capture session for all 8 predictors, including the GPU-trained LogReg, CNN, GRU and Transformer (3 seeds, 256-bit context), from <code>data/ml/</code>.
       </p>
       <div class="rowbtn" id="benchFilters">
         <button class="btn-primary btn-sm" data-cat="all">All</button>
@@ -818,13 +818,13 @@
         <table>
           <thead>
             <tr>
-              <th>Stream</th><th>Split</th><th class="num">Majority</th><th class="num">Count-16</th>
+              <th>Stream</th><th>Split</th><th class="num">Majority</th><th class="num">Persistence</th><th class="num">Lag-Best</th><th class="num">Count-16</th>
               <th class="num">LogReg-256</th><th class="num">CNN-256</th><th class="num">GRU-256</th>
               <th class="num">Transf-256</th><th class="num">NIST H_min</th>
             </tr>
           </thead>
           <tbody id="benchTableBody">
-            <tr><td colspan="9" style="text-align:center; color:var(--muted);">Loading archived benchmarks…</td></tr>
+            <tr><td colspan="11" style="text-align:center; color:var(--muted);">Loading archived benchmarks…</td></tr>
           </tbody>
         </table>
       </div>
@@ -1602,7 +1602,7 @@ function classifyStream(r) {
 function renderBenchTable(cat) {
   const rows = BENCH_ROWS.filter(r => cat === "all" || classifyStream(r) === cat);
   if (!rows.length) {
-    $("benchTableBody").innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">No archived rows found in data/ml/.</td></tr>`;
+    $("benchTableBody").innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted);">No archived rows found in data/ml/.</td></tr>`;
     return;
   }
   const fmt = v => (v === undefined || v === null || v === "") ? "—" : Number(v).toFixed(2) + "%";
@@ -1614,6 +1614,8 @@ function renderBenchTable(cat) {
       <td><code>${escapeHtml(r.stream)}</code></td>
       <td>${escapeHtml(r.split)}</td>
       <td class="num mono">${fmt(m["Majority"])}</td>
+      <td class="num mono">${fmt(m["Persistence"])}</td>
+      <td class="num mono">${fmt(m["Lag-Best"])}</td>
       <td class="num mono">${fmt(m["Counting-Table"] ?? m["CountingTable"])}</td>
       <td class="num mono">${fmt(m["LogReg-256"])}</td>
       <td class="num mono">${fmt(m["DilatedCNN-256"])}</td>
