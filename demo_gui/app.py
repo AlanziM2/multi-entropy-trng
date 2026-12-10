@@ -26,6 +26,8 @@ Run on Raspberry Pi 5 or Windows:
 """
 import argparse
 import csv
+import logging
+import sys
 import hashlib
 import math
 import os
@@ -40,6 +42,7 @@ import uuid
 import webbrowser
 from pathlib import Path
 
+os.environ.setdefault("LIBCAMERA_LOG_LEVELS", "*:ERROR")   # keep libcamera chatter out of the live log
 import cv2
 import numpy as np
 import sounddevice as sd
@@ -54,6 +57,25 @@ REPO_ROOT = HERE.parent
 DATA_ML_DIR = REPO_ROOT / "data" / "ml"
 WINDOWS = platform.system() == "Windows"
 IS_ARM_LINUX = (platform.machine().lower() in ("aarch64", "arm64")) and not WINDOWS
+
+# ---- Live activity log, shown in the terminal window next to the demo ----
+_TTY = sys.stdout.isatty()
+_TAG_COLOUR = {"VISUAL": "35", "ACOUSTIC": "36", "JITTER": "33", "HEALTH": "32", "POOL": "34",
+               "HKDF": "34", "AEAD": "37", "NIST": "95", "ML": "96", "LAB": "97", "CAMERA": "35",
+               "SYSTEM": "90"}
+_LEVEL_COLOUR = {"ok": "32", "bad": "31", "warn": "33", "dim": "90"}
+
+
+def log(tag, msg, level=None):
+    """Print one readable line describing what the pipeline is doing right now."""
+    ts = time.strftime("%H:%M:%S")
+    if _TTY:
+        reset = "\033[0m"
+        tag_txt = f"\033[1;{_TAG_COLOUR.get(tag, '37')}m{tag:<8}{reset}"
+        msg_txt = f"\033[{_LEVEL_COLOUR[level]}m{msg}{reset}" if level in _LEVEL_COLOUR else msg
+        print(f"\033[90m{ts}{reset}  {tag_txt}  {msg_txt}", flush=True)
+    else:
+        print(f"{ts}  {tag:<8}  {msg}", flush=True)
 
 # ---- Final evaluated constants from code/keygen.py (2026-11-30 Pi 5 session) ----
 H = {
@@ -300,8 +322,14 @@ class Camera:
                         self.current, self.error = self.want, None
                         if isinstance(cap, PiCamera):
                             self.applied = dict(cap.applied)
+                            a = self.applied
+                            log("CAMERA", f"Pi Camera Module 3 NoIR opened and locked: exposure {a.get('exposure_us')} us, "
+                                          f"gain {a.get('gain')}, colour gains {a.get('colour_gains')}, noise reduction off")
+                        else:
+                            log("CAMERA", f"USB camera {self.want} opened (not the evaluated Pi camera)", "warn")
                     except Exception as e:
                         self.error = f"Camera not available ({e})"
+                        log("CAMERA", f"camera could not be opened: {e}", "bad")
             if cap is None:
                 time.sleep(0.2)
                 continue
@@ -917,12 +945,23 @@ def run_live_ml_pi5(bits, progress_cb=None):
     }
 
 
+def log_ml(ml, name):
+    """One-line summary of the live ML predictors for the terminal."""
+    if not ml or ml.get("error"):
+        return
+    accs = ", ".join(f"{m['name'].split(' (')[0]} {m['acc']:.1f}%" for m in ml["models"])
+    words = {"random": "no pattern found", "biased": "bias found", "pattern": "pattern found"}
+    log("ML", f"{name}: {accs} | noise band +/-{ml['noise_band']:.2f}% -> {words.get(ml.get('verdict'), ml.get('verdict'))}",
+        "ok" if ml.get("verdict") == "random" else "warn")
+
+
 def run_real_ea_non_iid(bits, ea_bin):
     """Execute the real compiled NIST SP 800-90B ea_non_iid binary on a temp .bin."""
     t0 = time.perf_counter()
     with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as tf:
         tmp_path = tf.name
         bits.astype(np.uint8).tofile(tf)
+    log("NIST", f"running: ea_non_iid -v <{bits.size:,} samples>.bin 1  (10 estimators, lowest one wins)", "dim")
     try:
         proc = subprocess.run(
             [ea_bin, "-v", tmp_path, "1"],
@@ -937,6 +976,11 @@ def run_real_ea_non_iid(bits, ea_bin):
             if m:
                 estimators.append({"name": m.group(1).strip(), "value": round(float(m.group(2)), 6)})
         lowest = min(estimators, key=lambda x: x["value"])["name"] if estimators else None
+        if h_original is not None:
+            log("NIST", f"min-entropy H = {h_original:.6f} bits/sample (lowest: {lowest}) in "
+                        f"{time.perf_counter() - t0:.1f} s", "ok" if h_original >= 0.75 else "warn")
+        else:
+            log("NIST", "ea_non_iid did not report a result", "bad")
         return {
             "available": True,
             "ok": proc.returncode == 0 and h_original is not None,
@@ -1018,6 +1062,7 @@ class PoolSession:
         self.keys = None
         self.msg_counter = {"aes": 0, "chacha": 0}
         self.last_encrypted = None
+        self.log_pool = True
 
     def set_slot(self, name, bits, meta_summary):
         with self.lock:
@@ -1049,6 +1094,9 @@ class PoolSession:
         if not all_pass:
             self.seed = None
             self.keys = None
+            if ready and self.log_pool:
+                failed = [k for k in ("visual", "acoustic", "jitter") if not self.slots[k]["ok"]]
+                log("POOL", f"{', '.join(failed)} failed the health tests -> pool blocked, NO KEY GENERATED", "bad")
             return self.state_dict_locked(ready, all_pass, total_credited, total_samples)
 
         pool = hashlib.sha256()
@@ -1075,6 +1123,11 @@ class PoolSession:
             "chacha_nonce_hex": cha_nonce.hex(),
             "chacha_fp": fingerprint(cha_key),
         }
+        if self.log_pool:
+            log("POOL", f"SHA-256 over {total_samples:,} samples from 3 sources ({total_credited:,} credited bits) "
+                        f"-> seed {self.seed.hex()[:16]}...", "ok")
+            log("HKDF", f"derived AES-256-GCM key (fingerprint {self.keys['aes_fp']}) and ChaCha20-Poly1305 key "
+                        f"(fingerprint {self.keys['chacha_fp']}), each with its own 96-bit nonce")
         return self.state_dict_locked(ready, all_pass, total_credited, total_samples)
 
     def state_dict_locked(self, ready=None, all_pass=None, total_credited=None, total_samples=None):
@@ -1207,6 +1260,9 @@ SOURCE_PRESETS = {
 def capture_one(name, n_samples, overrides=None, progress_cb=None):
     ov = dict(overrides or {})
     t0 = time.perf_counter()
+    tag = name.upper()
+    mode = "dead source (all zeros)" if ov.get("dead") else ", ".join(f"{k}={v}" for k, v in ov.items()) or "final settings"
+    log(tag, f"capturing {n_samples:,} samples ({mode})", "dim")
     if ov.get("dead"):
         bits = np.zeros(n_samples, dtype=np.uint8)
         info = {"detail": "Simulated dead source (all zeros)", "mode_tag": "dead_zeros"}
@@ -1226,6 +1282,16 @@ def capture_one(name, n_samples, overrides=None, progress_cb=None):
     summary = {**health_summary(name, bits), **info, "seconds": round(time.perf_counter() - t0, 3)}
     if name == "visual":
         summary["is_pi_camera"] = camera.current == "pi"
+    if summary.get("error"):
+        log(tag, f"capture failed: {summary['error']}", "bad")
+    else:
+        ones = summary.get("ones")
+        log(tag, f"got {bits.size:,} bits in {summary['seconds']} s, {100 * ones:.1f}% ones | {info.get('detail', '')}")
+        verdict = "PASS" if summary["ok"] else "FAIL"
+        log("HEALTH", f"{name}: repetition count {summary['rct']}/{summary['rct_cutoff']}, "
+                      f"adaptive proportion {summary['apt']}/{summary['apt_cutoff']} -> {verdict}"
+                      + (f", credited {summary['credited_bits']:,} bits" if summary["ok"] else ""),
+            "ok" if summary["ok"] else "bad")
     return bits, summary
 
 
@@ -1381,6 +1447,7 @@ def api_capture_source():
         summary["preset"] = preset_id
         if run_fast_ml and bits.size >= 512:
             summary["live_ml"] = run_live_ml_pi5(bits)
+            log_ml(summary["live_ml"], name)
         state = pool_session.set_slot(name, bits[:N_SAMPLES] if bits.size >= N_SAMPLES else bits, summary)
     return jsonify(ok=True, source_result=summary, state=state)
 
@@ -1407,7 +1474,10 @@ def api_generate():
             summary["preset"] = pid
             if run_fast_ml and bits.size >= 512:
                 summary["live_ml"] = run_live_ml_pi5(bits)
+                log_ml(summary["live_ml"], name)
+            pool_session.log_pool = (name == "jitter")   # log the pool once, after all three sources
             state = pool_session.set_slot(name, bits, summary)
+            pool_session.log_pool = True
     state["seconds"] = round(time.perf_counter() - t0, 3)
     return jsonify(state)
 
@@ -1435,6 +1505,7 @@ def api_analyze_async():
 
     def worker():
         try:
+            log("LAB", f"analysis of {name} ({preset_id}), {n_samples:,} bits", "dim")
             with capture_lock:
                 jobs.update(jid, 0.05, f"Capturing {n_samples:,} bits from {name} ({preset_id})...")
                 bits, summary = capture_one(
@@ -1454,6 +1525,7 @@ def api_analyze_async():
                 bits,
                 progress_cb=lambda frac, msg: jobs.update(jid, 0.50 + 0.25 * frac, msg)
             )
+            log_ml(ml_res, name)
 
             # Live NIST SP 800-90B
             nist_res = {"available": EA_NON_IID_BIN is not None, "ran": False}
@@ -1463,6 +1535,9 @@ def api_analyze_async():
                 nist_res["ran"] = True
             else:
                 jobs.update(jid, 0.85, "Computing fast Python SP 800-90B estimators (MCV, Markov, Lag, RCT, APT)...")
+                fe = summary.get("fast_est") or {}
+                if fe:
+                    log("NIST", f"C++ tool not used; Python estimators give H ~ {fe.get('h_fast_min', 0):.4f}", "dim")
 
             jobs.finish(jid, result={
                 "source": name,
@@ -1545,6 +1620,8 @@ def api_encrypt():
         "plaintext_len": len(plaintext.encode("utf-8")),
     }
     pool_session.last_encrypted = record
+    log("AEAD", f"encrypted {record['plaintext_len']} bytes with {'ChaCha20-Poly1305' if which == 'chacha' else 'AES-256-GCM'}"
+                f" | nonce {nonce_hex[:8]}... | tag {tag_hex[:12]}...")
     return jsonify(record)
 
 
@@ -1584,8 +1661,10 @@ def api_decrypt():
     cipher = ChaCha20Poly1305(key_bytes) if which == "chacha" else AESGCM(key_bytes)
     try:
         pt = cipher.decrypt(nonce_bytes, ct_bytes, header_str.encode("utf-8"))
+        log("AEAD", "decrypt: authentication tag verified, plaintext released", "ok")
         return jsonify(ok=True, text=pt.decode("utf-8", errors="replace"), cipher=which)
     except InvalidTag:
+        log("AEAD", "decrypt REJECTED: InvalidTag (key, nonce, ciphertext or associated data was changed)", "bad")
         return jsonify(ok=False, rejected=True,
                        reason="InvalidTag: the key, nonce, ciphertext or associated data no longer matches what was encrypted.")
     except Exception as e:
@@ -1686,6 +1765,24 @@ if __name__ == "__main__":
 
     port = args.port or (5000 if (args.browser or args.no_browser or args.host != "127.0.0.1") else free_port())
     url = f"http://127.0.0.1:{port}"
+
+    # Hide per-request web logs so the terminal only shows what the pipeline is doing.
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
+    try:
+        import flask.cli
+        flask.cli.show_server_banner = lambda *a, **k: None
+    except Exception:
+        pass
+    cpu = read_cpu_status()
+    log("SYSTEM", "Harnessing Physical Chaos: multi-entropy TRNG demo")
+    log("SYSTEM", f"min-entropy per sample from the final session: visual {H['visual']}, acoustic {H['acoustic']}, "
+                  f"jitter {H['jitter']}")
+    if cpu["governor"]:
+        log("SYSTEM", f"CPU governor: {cpu['governor']}" + (f", {cpu['freq_mhz']:.0f} MHz" if cpu["freq_mhz"] else "")
+                      + (f", {cpu['temp_c']} C" if cpu["temp_c"] else ""),
+            "ok" if cpu["governor"] == "performance" else "warn")
+    log("SYSTEM", f"NIST tool: {EA_NON_IID_BIN or 'not found, using Python estimators'}")
+    log("SYSTEM", f"demo running at {url}  (this window shows what the scripts are doing)")
     serve = lambda: app.run(host=args.host, port=port, threaded=True)
 
     window_mode = not (args.browser or args.no_browser or args.host != "127.0.0.1")
@@ -1700,7 +1797,6 @@ if __name__ == "__main__":
         webview.create_window("Multi-Entropy TRNG — Demo Day", url, width=1360, height=940, min_size=(900, 650))
         webview.start()
     else:
-        print(f"TRNG Demo Day GUI running at http://{args.host}:{port}  (ea_non_iid: {EA_NON_IID_BIN or 'not found, using Python estimators'})")
         if args.browser:
             threading.Timer(1.0, lambda: webbrowser.open(url)).start()
         serve()

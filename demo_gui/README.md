@@ -39,7 +39,15 @@ Interactive demonstration front end for the full multi-entropy TRNG pipeline, al
 
 ## Running as an App Window (Recommended for Demo Day)
 
-`launch_demo.sh` starts the server and opens the demo in its own Chromium app window, with no tabs, address bar or menus. Closing the window stops the server and frees the camera and microphone.
+`launch_demo.sh` opens a terminal on the left that shows a live log of what the scripts are doing (captures, health tests, pool, HKDF, NIST, ML, encryption), and the demo in its own Chromium app window on the right, with no tabs, address bar or menus. It also switches the CPU governor to `performance`, asking for your password once if needed. Closing the app window stops the server and frees the camera and microphone.
+
+If the Pi camera reports "Camera not available" while you are logged into the desktop, PipeWire is holding it. This stops it (delete the file to undo):
+
+```bash
+mkdir -p ~/.config/wireplumber/wireplumber.conf.d
+printf 'wireplumber.profiles = {\n  main = {\n    monitor.libcamera = disabled\n  }\n}\n' > ~/.config/wireplumber/wireplumber.conf.d/50-trng-no-libcamera.conf
+systemctl --user restart wireplumber pipewire
+```
 
 ```bash
 cd demo_gui
