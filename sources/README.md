@@ -1,6 +1,6 @@
 # sources/
 
-One PDF per cited paper, named by its key in `report/citations.bib`
+One PDF per cited paper, named by its citation key in the report
 (for example `NIST80090b.pdf`, `SurveyRNG.pdf`).
 
 Optional: a notes file next to it (`SurveyRNG.md`) with the page numbers and

@@ -14,32 +14,26 @@ The core contribution is measuring each source's min-entropy individually on raw
 
 | Folder / File | Purpose |
 |---|---|
-| `report/` | LaTeX report (`document.tex`, `citations.bib`, 2026 AUK `.cls`, `figures/`, compiled `document.pdf`) |
 | `code/` | Final Raspberry Pi 5 Python scripts (`visual_capture.py`, `acoustic_capture.py`, `jitter_capture.py`, `keygen.py`, `make_reference.py`), `session/` helpers, and `old/` archive |
 | `proposed_code/` | Candidate script upgrades + helper prototypes (archived; not used for final runs) |
 | `data/` | Final measured outputs for Chapter 5 (`nist/`, `keygen/`, `logs/`, `settings/`, `images/`, `ml/`, `session_scripts/`) |
 | `ml_eval/` | Four-tier PyTorch next-bit predictability evaluation suite and results |
 | `stand/` | 3D-printable Camera Rig v2 (`source/` OpenSCAD, `stl/`, `viewer/`, assembly instructions) |
 | `test_figures/` | Capture diagnostic frames, frame differences, bitmaps, and terminal outputs |
-| `demo_gui/` | Live demonstration GUI source (`app.py`, `index.html`, `README.md`) |
-| `brief/` | Course material (`Plan.pdf`, sample abstract) |
+| `demo_gui/` | Live demonstration app for the Raspberry Pi 5 (see [Running the demo](#running-the-demo)) |
 | `sources/` | Notes / PDFs for cited papers |
 | `docs/` | Supplementary evaluation plan (`ml_eval_plan.md`) |
 | `decisions.md` | Project and final-session decision log |
 
-## Building the Report
+## Running the Demo
 
-From inside `report/`:
+On the Raspberry Pi 5, from `demo_gui/`, run `./install_launcher.sh` once to add a desktop icon, then start the demo
+from the icon or with `./launch_demo.sh`. It opens a live log terminal and the app window side by side.
+Setup, dependencies and troubleshooting are in [`demo_gui/README.md`](demo_gui/README.md).
 
-```bash
-pdflatex document
-bibtex document
-pdflatex document
-pdflatex document
-```
+## License
 
-No lines starting with `!` and no undefined citations or cross-references should appear.
-
+Released under the MIT License. See [`LICENSE`](LICENSE).
 
 ## Use of AI tools
 AI tools were used to help draft and check parts of the code and report; all final writing,
