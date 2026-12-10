@@ -1,0 +1,506 @@
+{
+  "visual_final/LogReg-256": {
+    "file": "visual_final__LogReg-256.pt",
+    "class": "LogisticRegressionBit",
+    "kwargs": {
+      "context": 256
+    },
+    "trained_on": "visual_lamp_roi_run1",
+    "within_test_acc": 0.501238,
+    "cross_capture": "visual_lamp_roi_run2",
+    "cross_acc": 0.500048,
+    "fit_seconds": 2.6
+  },
+  "visual_final/DilatedCNN-256": {
+    "file": "visual_final__DilatedCNN-256.pt",
+    "class": "DilatedCNN1D",
+    "kwargs": {
+      "context": 256,
+      "channels": 96
+    },
+    "trained_on": "visual_lamp_roi_run1",
+    "within_test_acc": 0.502696,
+    "cross_capture": "visual_lamp_roi_run2",
+    "cross_acc": 0.500026,
+    "fit_seconds": 65.6
+  },
+  "visual_final/GRU-256": {
+    "file": "visual_final__GRU-256.pt",
+    "class": "BitGRU",
+    "kwargs": {
+      "context": 256,
+      "hidden_size": 128,
+      "num_layers": 2
+    },
+    "trained_on": "visual_lamp_roi_run1",
+    "within_test_acc": 0.501713,
+    "cross_capture": "visual_lamp_roi_run2",
+    "cross_acc": 0.500301,
+    "fit_seconds": 26.0
+  },
+  "visual_final/CausalTransformer-256": {
+    "file": "visual_final__CausalTransformer-256.pt",
+    "class": "CausalBitTransformer",
+    "kwargs": {
+      "context": 256,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 4,
+      "d_ff": 512,
+      "dropout": 0.05
+    },
+    "trained_on": "visual_lamp_roi_run1",
+    "within_test_acc": 0.50182,
+    "cross_capture": "visual_lamp_roi_run2",
+    "cross_acc": 0.500178,
+    "fit_seconds": 148.5
+  },
+  "visual_full/LogReg-256": {
+    "file": "visual_full__LogReg-256.pt",
+    "class": "LogisticRegressionBit",
+    "kwargs": {
+      "context": 256
+    },
+    "trained_on": "visual_lamp_full_run1",
+    "within_test_acc": 0.498649,
+    "cross_capture": "visual_lamp_full_run2",
+    "cross_acc": 0.500086,
+    "fit_seconds": 2.2
+  },
+  "visual_full/DilatedCNN-256": {
+    "file": "visual_full__DilatedCNN-256.pt",
+    "class": "DilatedCNN1D",
+    "kwargs": {
+      "context": 256,
+      "channels": 96
+    },
+    "trained_on": "visual_lamp_full_run1",
+    "within_test_acc": 0.501124,
+    "cross_capture": "visual_lamp_full_run2",
+    "cross_acc": 0.500207,
+    "fit_seconds": 71.8
+  },
+  "visual_full/GRU-256": {
+    "file": "visual_full__GRU-256.pt",
+    "class": "BitGRU",
+    "kwargs": {
+      "context": 256,
+      "hidden_size": 128,
+      "num_layers": 2
+    },
+    "trained_on": "visual_lamp_full_run1",
+    "within_test_acc": 0.499231,
+    "cross_capture": "visual_lamp_full_run2",
+    "cross_acc": 0.500865,
+    "fit_seconds": 33.3
+  },
+  "visual_full/CausalTransformer-256": {
+    "file": "visual_full__CausalTransformer-256.pt",
+    "class": "CausalBitTransformer",
+    "kwargs": {
+      "context": 256,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 4,
+      "d_ff": 512,
+      "dropout": 0.05
+    },
+    "trained_on": "visual_lamp_full_run1",
+    "within_test_acc": 0.500609,
+    "cross_capture": "visual_lamp_full_run2",
+    "cross_acc": 0.500098,
+    "fit_seconds": 147.2
+  },
+  "visual_compare/LogReg-256": {
+    "file": "visual_compare__LogReg-256.pt",
+    "class": "LogisticRegressionBit",
+    "kwargs": {
+      "context": 256
+    },
+    "trained_on": "visual_lamp_roi_compare_run1",
+    "within_test_acc": 0.663752,
+    "cross_capture": "visual_lamp_roi_compare_run2",
+    "cross_acc": 0.627561,
+    "fit_seconds": 2.2
+  },
+  "visual_compare/DilatedCNN-256": {
+    "file": "visual_compare__DilatedCNN-256.pt",
+    "class": "DilatedCNN1D",
+    "kwargs": {
+      "context": 256,
+      "channels": 96
+    },
+    "trained_on": "visual_lamp_roi_compare_run1",
+    "within_test_acc": 0.664635,
+    "cross_capture": "visual_lamp_roi_compare_run2",
+    "cross_acc": 0.628074,
+    "fit_seconds": 71.8
+  },
+  "visual_compare/GRU-256": {
+    "file": "visual_compare__GRU-256.pt",
+    "class": "BitGRU",
+    "kwargs": {
+      "context": 256,
+      "hidden_size": 128,
+      "num_layers": 2
+    },
+    "trained_on": "visual_lamp_roi_compare_run1",
+    "within_test_acc": 0.665277,
+    "cross_capture": "visual_lamp_roi_compare_run2",
+    "cross_acc": 0.628761,
+    "fit_seconds": 36.8
+  },
+  "visual_compare/CausalTransformer-256": {
+    "file": "visual_compare__CausalTransformer-256.pt",
+    "class": "CausalBitTransformer",
+    "kwargs": {
+      "context": 256,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 4,
+      "d_ff": 512,
+      "dropout": 0.05
+    },
+    "trained_on": "visual_lamp_roi_compare_run1",
+    "within_test_acc": 0.664769,
+    "cross_capture": "visual_lamp_roi_compare_run2",
+    "cross_acc": 0.627789,
+    "fit_seconds": 147.6
+  },
+  "visual_high255/LogReg-256": {
+    "file": "visual_high255__LogReg-256.pt",
+    "class": "LogisticRegressionBit",
+    "kwargs": {
+      "context": 256
+    },
+    "trained_on": "nowb255_test",
+    "within_test_acc": 0.525427,
+    "cross_capture": null,
+    "cross_acc": null,
+    "fit_seconds": 2.2
+  },
+  "visual_high255/DilatedCNN-256": {
+    "file": "visual_high255__DilatedCNN-256.pt",
+    "class": "DilatedCNN1D",
+    "kwargs": {
+      "context": 256,
+      "channels": 96
+    },
+    "trained_on": "nowb255_test",
+    "within_test_acc": 0.527032,
+    "cross_capture": null,
+    "cross_acc": null,
+    "fit_seconds": 72.3
+  },
+  "visual_high255/GRU-256": {
+    "file": "visual_high255__GRU-256.pt",
+    "class": "BitGRU",
+    "kwargs": {
+      "context": 256,
+      "hidden_size": 128,
+      "num_layers": 2
+    },
+    "trained_on": "nowb255_test",
+    "within_test_acc": 0.527474,
+    "cross_capture": null,
+    "cross_acc": null,
+    "fit_seconds": 36.6
+  },
+  "visual_high255/CausalTransformer-256": {
+    "file": "visual_high255__CausalTransformer-256.pt",
+    "class": "CausalBitTransformer",
+    "kwargs": {
+      "context": 256,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 4,
+      "d_ff": 512,
+      "dropout": 0.05
+    },
+    "trained_on": "nowb255_test",
+    "within_test_acc": 0.52633,
+    "cross_capture": null,
+    "cross_acc": null,
+    "fit_seconds": 147.0
+  },
+  "visual_gray/LogReg-256": {
+    "file": "visual_gray__LogReg-256.pt",
+    "class": "LogisticRegressionBit",
+    "kwargs": {
+      "context": 256
+    },
+    "trained_on": "stuck_visual_lamp_full_run1",
+    "within_test_acc": 0.521426,
+    "cross_capture": "stuck_visual_lamp_full_run2",
+    "cross_acc": 0.50903,
+    "fit_seconds": 2.2
+  },
+  "visual_gray/DilatedCNN-256": {
+    "file": "visual_gray__DilatedCNN-256.pt",
+    "class": "DilatedCNN1D",
+    "kwargs": {
+      "context": 256,
+      "channels": 96
+    },
+    "trained_on": "stuck_visual_lamp_full_run1",
+    "within_test_acc": 0.521253,
+    "cross_capture": "stuck_visual_lamp_full_run2",
+    "cross_acc": 0.509345,
+    "fit_seconds": 71.9
+  },
+  "visual_gray/GRU-256": {
+    "file": "visual_gray__GRU-256.pt",
+    "class": "BitGRU",
+    "kwargs": {
+      "context": 256,
+      "hidden_size": 128,
+      "num_layers": 2
+    },
+    "trained_on": "stuck_visual_lamp_full_run1",
+    "within_test_acc": 0.523059,
+    "cross_capture": "stuck_visual_lamp_full_run2",
+    "cross_acc": 0.510661,
+    "fit_seconds": 36.8
+  },
+  "visual_gray/CausalTransformer-256": {
+    "file": "visual_gray__CausalTransformer-256.pt",
+    "class": "CausalBitTransformer",
+    "kwargs": {
+      "context": 256,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 4,
+      "d_ff": 512,
+      "dropout": 0.05
+    },
+    "trained_on": "stuck_visual_lamp_full_run1",
+    "within_test_acc": 0.524169,
+    "cross_capture": "stuck_visual_lamp_full_run2",
+    "cross_acc": 0.510887,
+    "fit_seconds": 147.9
+  },
+  "acoustic_final/LogReg-256": {
+    "file": "acoustic_final__LogReg-256.pt",
+    "class": "LogisticRegressionBit",
+    "kwargs": {
+      "context": 256
+    },
+    "trained_on": "acoustic_lsb_run1",
+    "within_test_acc": 0.500368,
+    "cross_capture": "acoustic_lsb_run2",
+    "cross_acc": 0.499699,
+    "fit_seconds": 2.2
+  },
+  "acoustic_final/DilatedCNN-256": {
+    "file": "acoustic_final__DilatedCNN-256.pt",
+    "class": "DilatedCNN1D",
+    "kwargs": {
+      "context": 256,
+      "channels": 96
+    },
+    "trained_on": "acoustic_lsb_run1",
+    "within_test_acc": 0.502957,
+    "cross_capture": "acoustic_lsb_run2",
+    "cross_acc": 0.500766,
+    "fit_seconds": 71.8
+  },
+  "acoustic_final/GRU-256": {
+    "file": "acoustic_final__GRU-256.pt",
+    "class": "BitGRU",
+    "kwargs": {
+      "context": 256,
+      "hidden_size": 128,
+      "num_layers": 2
+    },
+    "trained_on": "acoustic_lsb_run1",
+    "within_test_acc": 0.497264,
+    "cross_capture": "acoustic_lsb_run2",
+    "cross_acc": 0.499237,
+    "fit_seconds": 27.9
+  },
+  "acoustic_final/CausalTransformer-256": {
+    "file": "acoustic_final__CausalTransformer-256.pt",
+    "class": "CausalBitTransformer",
+    "kwargs": {
+      "context": 256,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 4,
+      "d_ff": 512,
+      "dropout": 0.05
+    },
+    "trained_on": "acoustic_lsb_run1",
+    "within_test_acc": 0.502381,
+    "cross_capture": "acoustic_lsb_run2",
+    "cross_acc": 0.499627,
+    "fit_seconds": 146.6
+  },
+  "acoustic_compare/LogReg-256": {
+    "file": "acoustic_compare__LogReg-256.pt",
+    "class": "LogisticRegressionBit",
+    "kwargs": {
+      "context": 256
+    },
+    "trained_on": "acoustic_compare_run1",
+    "within_test_acc": 0.789823,
+    "cross_capture": "acoustic_compare_run2",
+    "cross_acc": 0.785487,
+    "fit_seconds": 2.3
+  },
+  "acoustic_compare/DilatedCNN-256": {
+    "file": "acoustic_compare__DilatedCNN-256.pt",
+    "class": "DilatedCNN1D",
+    "kwargs": {
+      "context": 256,
+      "channels": 96
+    },
+    "trained_on": "acoustic_compare_run1",
+    "within_test_acc": 0.819771,
+    "cross_capture": "acoustic_compare_run2",
+    "cross_acc": 0.816094,
+    "fit_seconds": 71.7
+  },
+  "acoustic_compare/GRU-256": {
+    "file": "acoustic_compare__GRU-256.pt",
+    "class": "BitGRU",
+    "kwargs": {
+      "context": 256,
+      "hidden_size": 128,
+      "num_layers": 2
+    },
+    "trained_on": "acoustic_compare_run1",
+    "within_test_acc": 0.820086,
+    "cross_capture": "acoustic_compare_run2",
+    "cross_acc": 0.817535,
+    "fit_seconds": 36.5
+  },
+  "acoustic_compare/CausalTransformer-256": {
+    "file": "acoustic_compare__CausalTransformer-256.pt",
+    "class": "CausalBitTransformer",
+    "kwargs": {
+      "context": 256,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 4,
+      "d_ff": 512,
+      "dropout": 0.05
+    },
+    "trained_on": "acoustic_compare_run1",
+    "within_test_acc": 0.821845,
+    "cross_capture": "acoustic_compare_run2",
+    "cross_acc": 0.819279,
+    "fit_seconds": 180.0
+  },
+  "jitter_final/LogReg-256": {
+    "file": "jitter_final__LogReg-256.pt",
+    "class": "LogisticRegressionBit",
+    "kwargs": {
+      "context": 256
+    },
+    "trained_on": "jitter_performance_lsb_run1",
+    "within_test_acc": 0.500033,
+    "cross_capture": "jitter_performance_lsb_run2",
+    "cross_acc": 0.50062,
+    "fit_seconds": 2.3
+  },
+  "jitter_final/DilatedCNN-256": {
+    "file": "jitter_final__DilatedCNN-256.pt",
+    "class": "DilatedCNN1D",
+    "kwargs": {
+      "context": 256,
+      "channels": 96
+    },
+    "trained_on": "jitter_performance_lsb_run1",
+    "within_test_acc": 0.501131,
+    "cross_capture": "jitter_performance_lsb_run2",
+    "cross_acc": 0.500254,
+    "fit_seconds": 71.8
+  },
+  "jitter_final/GRU-256": {
+    "file": "jitter_final__GRU-256.pt",
+    "class": "BitGRU",
+    "kwargs": {
+      "context": 256,
+      "hidden_size": 128,
+      "num_layers": 2
+    },
+    "trained_on": "jitter_performance_lsb_run1",
+    "within_test_acc": 0.500729,
+    "cross_capture": "jitter_performance_lsb_run2",
+    "cross_acc": 0.499662,
+    "fit_seconds": 30.4
+  },
+  "jitter_final/CausalTransformer-256": {
+    "file": "jitter_final__CausalTransformer-256.pt",
+    "class": "CausalBitTransformer",
+    "kwargs": {
+      "context": 256,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 4,
+      "d_ff": 512,
+      "dropout": 0.05
+    },
+    "trained_on": "jitter_performance_lsb_run1",
+    "within_test_acc": 0.499906,
+    "cross_capture": "jitter_performance_lsb_run2",
+    "cross_acc": 0.500045,
+    "fit_seconds": 146.6
+  },
+  "jitter_compare/LogReg-256": {
+    "file": "jitter_compare__LogReg-256.pt",
+    "class": "LogisticRegressionBit",
+    "kwargs": {
+      "context": 256
+    },
+    "trained_on": "jitter_performance_compare_run1",
+    "within_test_acc": 0.798365,
+    "cross_capture": "jitter_performance_compare_run2",
+    "cross_acc": 0.737521,
+    "fit_seconds": 2.3
+  },
+  "jitter_compare/DilatedCNN-256": {
+    "file": "jitter_compare__DilatedCNN-256.pt",
+    "class": "DilatedCNN1D",
+    "kwargs": {
+      "context": 256,
+      "channels": 96
+    },
+    "trained_on": "jitter_performance_compare_run1",
+    "within_test_acc": 0.798365,
+    "cross_capture": "jitter_performance_compare_run2",
+    "cross_acc": 0.737521,
+    "fit_seconds": 71.8
+  },
+  "jitter_compare/GRU-256": {
+    "file": "jitter_compare__GRU-256.pt",
+    "class": "BitGRU",
+    "kwargs": {
+      "context": 256,
+      "hidden_size": 128,
+      "num_layers": 2
+    },
+    "trained_on": "jitter_performance_compare_run1",
+    "within_test_acc": 0.798365,
+    "cross_capture": "jitter_performance_compare_run2",
+    "cross_acc": 0.737521,
+    "fit_seconds": 36.4
+  },
+  "jitter_compare/CausalTransformer-256": {
+    "file": "jitter_compare__CausalTransformer-256.pt",
+    "class": "CausalBitTransformer",
+    "kwargs": {
+      "context": 256,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 4,
+      "d_ff": 512,
+      "dropout": 0.05
+    },
+    "trained_on": "jitter_performance_compare_run1",
+    "within_test_acc": 0.798365,
+    "cross_capture": "jitter_performance_compare_run2",
+    "cross_acc": 0.737521,
+    "fit_seconds": 147.2
+  }
+}

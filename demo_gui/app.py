@@ -51,6 +51,9 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from flask import Flask, Response, jsonify, request, send_from_directory
+from statistics import NormalDist
+
+import pretrained
 
 HERE = Path(__file__).parent
 REPO_ROOT = HERE.parent
@@ -930,23 +933,45 @@ def run_live_ml_pi5(bits, progress_cb=None):
     min_h_model = min(m["h_model"] for m in models)
     maj_pct = round(acc_maj * 100, 2)
 
-    # Verdict: one-sided z-tests at a family-wise false-alarm rate of 0.1%, split (Bonferroni)
-    # over 6 tests: (a) bias, majority guess vs 50%; (b) each of the 5 other predictors vs the
-    # better of 50% and the majority guess. A truly random stream is flagged at most ~0.1% of
-    # the time at ANY sample size, while real patterns (bias, compare mode, stuck pixels,
-    # dead source) give z-scores far above the cut-off. No fixed accuracy threshold is used,
-    # because a fixed threshold false-alarms on short captures.
-    z_crit = 3.59                      # one-sided, alpha = 0.001 / 6
-    se = lambda n: math.sqrt(0.25 / n)  # standard error of an accuracy near 50%
+    for m, acc in zip(models, (acc_maj, acc_pers, acc_lag, acc_count, acc_lin, acc_mlp)):
+        m["acc_raw"] = acc
+    ml = {
+        "models": models,
+        "majority_acc": maj_pct,
+        "train_bits": split,
+        "test_bits": n_te,
+        "noise_n": n_ctx,
+        "seconds": round(time.perf_counter() - t0, 2),
+    }
+    return finalize_ml(ml)
+
+
+def finalize_ml(ml):
+    """Statistical verdict over every predictor in ml["models"] (Majority must be first).
+
+    One-sided z-tests at a family-wise false-alarm rate of 0.1%, split (Bonferroni) over all tests:
+    (a) bias: the majority guess vs 50%; (b) every other predictor vs its baseline, which is the
+    better of 50% and the majority guess (or, for frozen GPU-trained models scored on different
+    bits, the majority share of the bits they were scored on). A truly random stream is flagged at
+    most ~0.1% of the time at ANY sample size, while real patterns (bias, compare mode, stuck
+    pixels, dead source) give z-scores far above the cut-off. No fixed accuracy threshold is used,
+    because a fixed threshold false-alarms on short captures.
+    """
+    models = ml["models"]
+    n_tests = len(models)
+    z_crit = round(NormalDist().inv_cdf(1.0 - 0.001 / n_tests), 2)
+    se = lambda n: math.sqrt(0.25 / max(1, n))   # standard error of an accuracy near 50%
+    maj = models[0]
+    acc_maj = maj.get("acc_raw", maj["acc"] / 100.0)
     baseline = max(0.5, acc_maj)
-    z_bias = (acc_maj - 0.5) / se(n_maj)
-    for m, acc in zip(models[1:], (acc_pers, acc_lag, acc_count, acc_lin, acc_mlp)):
-        m["z"] = round((acc - baseline) / se(m["n"]), 2)
-    models[0]["z"] = round(z_bias, 2)
-    biased = z_bias > z_crit
+    maj["z"] = round((acc_maj - 0.5) / se(maj["n"]), 2)
+    for m in models[1:]:
+        acc = m.get("acc_raw", m["acc"] / 100.0)
+        m["z"] = round((acc - m.get("baseline", baseline)) / se(m["n"]), 2)
+    biased = maj["z"] > z_crit
     beat_maj = any(m["z"] > z_crit for m in models[1:])
     predictable = bool(biased or beat_maj)
-    noise_band = z_crit * se(n_ctx) * 100.0   # accuracy a model must exceed the baseline by
+    noise_band = z_crit * se(ml.get("noise_n", maj["n"])) * 100.0   # margin a model must beat the baseline by
 
     if biased and not beat_maj:
         verdict = "biased"          # predictable only through an uneven share of 0s and 1s
@@ -955,12 +980,12 @@ def run_live_ml_pi5(bits, progress_cb=None):
     else:
         verdict = "random"
 
-    return {
-        "models": models,
-        "best_acc": best_acc,
-        "majority_acc": maj_pct,
+    for m in models:
+        m.pop("acc_raw", None)
+    ml.update({
+        "best_acc": max(m["acc"] for m in models),
+        "min_h_model": min(m["h_model"] for m in models),
         "baseline_acc": round(baseline * 100, 2),
-        "min_h_model": min_h_model,
         "ci_99_half": round(noise_band, 2),
         "noise_band": round(noise_band, 2),
         "z_crit": z_crit,
@@ -968,10 +993,25 @@ def run_live_ml_pi5(bits, progress_cb=None):
         "biased": biased,
         "predictable": predictable,
         "verdict": verdict,
-        "train_bits": split,
-        "test_bits": n_te,
-        "seconds": round(time.perf_counter() - t0, 2),
-    }
+    })
+    return ml
+
+
+def add_pretrained(ml, bits, source, preset, progress_cb=None):
+    """Append the frozen GPU-trained predictors (if PyTorch and the models are on this machine)."""
+    if not ml or ml.get("error") or not pretrained.available():
+        return ml
+    extra = pretrained.run(bits, source, preset, progress_cb=progress_cb)
+    if not extra:
+        return ml
+    for r in extra:
+        share = float(np.mean(np.asarray(bits[:65536], dtype=np.uint8)[256:]))
+        r["baseline"] = max(0.5, share, 1.0 - share)
+        r["h_model"] = round(-math.log2(max(r["acc"] / 100.0, 0.5)), 4)
+        log("ML", f"{source}: {r['name']} predicted {r['n']:,} live bits in {r['seconds']} s -> {r['acc']:.2f}%", "dim")
+    ml["models"].extend(extra)
+    ml["pretrained"] = [r["name"] for r in extra]
+    return finalize_ml(ml)
 
 
 def log_ml(ml, name):
@@ -1552,7 +1592,11 @@ def api_analyze_async():
             jobs.update(jid, 0.50, "Running live 4-predictor ML suite on Pi 5 CPU...")
             ml_res = run_live_ml_pi5(
                 bits,
-                progress_cb=lambda frac, msg: jobs.update(jid, 0.50 + 0.25 * frac, msg)
+                progress_cb=lambda frac, msg: jobs.update(jid, 0.50 + 0.15 * frac, msg)
+            )
+            ml_res = add_pretrained(
+                ml_res, bits, name, preset_id,
+                progress_cb=lambda frac, msg: jobs.update(jid, 0.65 + 0.12 * frac, msg)
             )
             log_ml(ml_res, name)
 
@@ -1811,6 +1855,9 @@ if __name__ == "__main__":
                       + (f", {cpu['temp_c']} C" if cpu["temp_c"] else ""),
             "ok" if cpu["governor"] == "performance" else "warn")
     log("SYSTEM", f"NIST tool: {EA_NON_IID_BIN or 'not found, using Python estimators'}")
+    pt = pretrained.status()
+    log("SYSTEM", f"GPU-trained predictors: {pt['models']} loaded" if pt["available"]
+        else f"GPU-trained predictors: off ({pt['error']})")
     log("SYSTEM", f"demo running at {url}  (this window shows what the scripts are doing)")
     serve = lambda: app.run(host=args.host, port=port, threaded=True)
 

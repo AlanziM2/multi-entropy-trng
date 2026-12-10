@@ -58,6 +58,16 @@ cd demo_gui
 
 All bits are captured and tested in Python on the Pi (raw `picamera2` frames, `sounddevice` samples, the timing loop). The window only displays results; its JPEG camera preview is never used as entropy.
 
+## GPU-Trained Predictors on the Pi
+
+The lab tab runs six predictors that learn from each live capture (Majority, Persistence, Lag-Best, Counting-Table, Linear-32, MLP-32). It also runs the four GPU-trained models from Chapter 5 (LogReg-256, DilatedCNN-256, GRU-256, CausalTransformer-256) when PyTorch and `demo_gui/models/` are present. These were trained once on the final-session run-1 captures with the same settings as the evaluation (`ml_eval/train_demo_models.py`, seed 101), and on the Pi they only predict: they check whether patterns learned from earlier captures show up in new live bits (the cross-capture test). Predicting 65,536 bits takes about 15 s for all four on the Pi 5 CPU.
+
+```bash
+pip install --user --break-system-packages torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+Use the CPU index: the default PyPI build for aarch64 pulls several GB of CUDA packages.
+
 ## Tabs Included
 
 1. **Live Pipeline & Encrypt:** Live camera (colour + ROI overlay), microphone waveform, and CPU jitter tick spread; device pickers; per-source target presets (`Final Rig`, `Sign-Compare`, `High<255`, `Full Frame`, `Dead Zeros`); individual source capture that autofills the **SHA-256 Entropy Pool**; full 256-bit Seed, AES-256-GCM Key/Nonce, and ChaCha20-Poly1305 Key/Nonce display; side-by-side live encryption.

@@ -701,7 +701,7 @@
         <span class="badge" id="badgeLab">Idle</span>
       </div>
       <p class="note" style="margin-top:0;">
-        Capture a fresh bitstream from any source, then run the NIST SP 800-90B estimators and six next-bit predictors on it (the four GPU-trained models are on the Final results tab). Compare the final settings against the deliberate fault modes in the history table below.
+        Capture a fresh bitstream from any source, then run the NIST SP 800-90B estimators and the next-bit predictors on it: six that learn from the capture itself, plus the four GPU-trained models (LogReg, CNN, GRU, Transformer), which check whether patterns from the final-session captures show up again. Compare the final settings against the deliberate fault modes in the history table below.
       </p>
 
       <div class="grid-3">
@@ -1522,7 +1522,10 @@ function renderLabResult(res, elapsed) {
   $("labMlVerdict").innerHTML = `<div class="verdict ${v.tone}">${ico(TONE_ICON[v.tone])}<div><b>${v.title}</b>${v.text}</div></div>`;
   const frameInfo = (res.source === "visual" && s.frames) ? `, ${s.frames} frames` : "";
   const band = ml.noise_band ?? ml.ci_99_half;
-  $("labMlSummary").innerHTML = `Trained on ${ml.train_bits.toLocaleString()} bits, tested on ${ml.test_bits.toLocaleString()} unseen bits${frameInfo}. Noise band ±${band.toFixed(2)}%. ${ml.seconds} s.`;
+  const gpuNote = (ml.pretrained && ml.pretrained.length)
+    ? ` The ${ml.pretrained.length} GPU-trained models were trained earlier on the final-session captures and only predict here.`
+    : "";
+  $("labMlSummary").innerHTML = `Trained on ${ml.train_bits.toLocaleString()} bits, tested on ${ml.test_bits.toLocaleString()} unseen bits${frameInfo}. Noise band ±${band.toFixed(2)}%.${gpuNote}`;
 
   $("labMlNote").innerHTML = `The line marks 50% (pure guessing). The shaded band is the noise range for this sample size: accuracy inside it is chance.`;
 
